@@ -232,28 +232,25 @@ body{padding-left:var(--sw)}
 .ck-sum button b{font-size:1.0625rem;font-variant-numeric:tabular-nums}
 .ck-sum button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ck-sum button.warn b{color:var(--amber)}.ck-sum button.on.warn b{color:inherit}
-.ck-card{position:relative;display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.125rem;border-radius:18px;background:#fffdf7;color:#141631;box-shadow:0 1px 3px rgba(20,22,58,.12);border-top:6px solid #2f6f52}
-.ck-card.s-soon{border-top-color:#f5a524}.ck-card.s-end{border-top-color:#9aa3b5;background:#f4f5f8}.ck-card.s-wait{border-top-color:#5b8def}
-.ck-top{display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start;font-size:.8125rem;color:#55586a}
-.ck-top b{color:#141631;font-weight:600}
-.ck-badge{flex:none;padding:.125rem .625rem;border-radius:999px;font-size:.75rem;font-weight:600;background:#e3f3ea;color:#1f5c40}
-.s-soon .ck-badge{background:#fff1d6;color:#8a4b00}.s-end .ck-badge{background:#e6e8ee;color:#4a5063}.s-wait .ck-badge{background:#e5edff;color:#2849a3}
-.ck-val{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
-.ck-val strong{font-size:clamp(1.5rem,1.2rem + 1vw,1.875rem);line-height:1.1;font-variant-numeric:tabular-nums;color:#d70018}
-.ck-val span{font-size:.8125rem;color:#55586a}
-.ck-card h3{margin:0;font-size:1rem;line-height:1.3}
-.ck-meta{display:flex;flex-wrap:wrap;gap:.25rem .75rem;font-size:.8125rem;color:#3f4357}
-.ck-time{display:grid;gap:.375rem;font-size:.8125rem;color:#3f4357}
-.ck-bar{height:6px;border-radius:99px;background:#e7e9f0;overflow:hidden}.ck-bar i{display:block;height:100%;background:#2f6f52;border-radius:inherit}
-.s-soon .ck-bar i{background:#f5a524}.s-end .ck-bar i{background:#9aa3b5}
-.ck-paid{font-size:.8125rem;font-weight:600;color:#1f5c40}.ck-paid.no{color:#b3261e}
-.ck-prods{display:grid;gap:.5rem;padding-top:.75rem;border-top:1px dashed rgba(20,22,49,.18)}
-.ck-p{display:grid;gap:.125rem;font-size:.8125rem}
-.ck-p b{font-weight:600;font-size:.8125rem;line-height:1.3}
-.ck-p .nums{display:flex;flex-wrap:wrap;gap:.125rem .75rem;color:#3f4357;font-variant-numeric:tabular-nums}
-.ck-p .nums em{font-style:normal;font-weight:600;color:#141631}
-.ck-p .lo{color:#b3261e}
-.ck-raw{font-size:.75rem;color:#6b6f82;white-space:pre-wrap;max-width:65ch}
+.ck-wrap{grid-column:1/-1;overflow-x:auto;border-radius:16px;background:#fffdf7;box-shadow:0 1px 3px rgba(20,22,58,.12)}
+.ck-tbl{width:100%;border-collapse:collapse;color:#141631;font-size:.875rem;line-height:1.4}
+.ck-tbl th{position:sticky;top:0;background:#f1ede2;text-align:left;font-weight:600;font-size:.8125rem;color:#3f4357;padding:.75rem 1rem;border-bottom:1px solid #e2dccb;white-space:nowrap}
+.ck-tbl td{padding:.75rem 1rem;border-bottom:1px solid #eee8da;vertical-align:top}
+.ck-tbl tbody tr:hover{background:#fbf6ea}
+.ck-tbl .stt{width:3.5rem;font-variant-numeric:tabular-nums;color:#55586a}
+.ck-tbl .nm{font-weight:600;min-width:16rem}
+.ck-tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-tbl .num small{display:block;font-size:.75rem;color:#6b6f82}
+.ck-tbl .no{color:#b3261e;font-weight:500}
+.ck-tbl .nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck-tbl tfoot td{background:#f6f2e7;font-weight:600;border-bottom:0}
+.ck-tag{display:inline-block;margin-left:.5rem;padding:.0625rem .5rem;border-radius:999px;font-size:.75rem;font-weight:600;background:#e3f3ea;color:#1f5c40;white-space:nowrap}
+.ck-tag.t-soon{background:#fff1d6;color:#8a4b00}.ck-tag.t-done{background:#fde7e5;color:#9b1c13}.ck-tag.t-wait{background:#e5edff;color:#2849a3}
+.ck-tbl tr.r-paid td:first-child{box-shadow:inset 4px 0 0 #2f6f52}.ck-tbl tr.r-done td:first-child{box-shadow:inset 4px 0 0 #d84a3a}
+@media(max-width:40rem){.ck-wrap{overflow:visible;background:none;box-shadow:none}.ck-tbl thead{display:none}.ck-tbl,.ck-tbl tbody,.ck-tbl tr,.ck-tbl td,.ck-tbl tfoot{display:block}
+ .ck-tbl tbody tr{margin-bottom:.75rem;border-radius:14px;background:#fffdf7;box-shadow:0 1px 3px rgba(20,22,58,.12);padding:.5rem 0}
+ .ck-tbl td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:.375rem 1rem;text-align:right}.ck-tbl td::before{content:attr(data-l);color:#6b6f82;font-size:.8125rem;font-weight:500;text-align:left;flex:none}
+ .ck-tbl .nm{min-width:0}.ck-tbl .stt{width:auto}.ck-tbl tfoot tr{border-radius:14px;background:#f6f2e7}.ck-tbl tfoot td:empty{display:none}.ck-tbl tfoot td::before{content:none}}
 .ck-empty{grid-column:1/-1;max-width:40rem;padding:1.5rem;border-radius:18px;background:#fffdf7;color:#141631;box-shadow:0 1px 3px rgba(20,22,58,.12);line-height:1.5}
 .ck-empty h3{margin:0 0 .5rem;font-size:1.125rem;line-height:1.3}
 .ck-empty pre{margin:.75rem 0;padding:.75rem 1rem;border-radius:10px;background:#f1f3f8;font:inherit;font-size:.875rem;white-space:pre-wrap}
@@ -292,7 +289,7 @@ body{padding-left:var(--sw)}
   </section>
   <section id="pg-ck" hidden>
     <div class="ck-sum" id="cksum"></div>
-    <div class="tools"><input type="search" id="ckq" placeholder="Tìm sản phẩm, NCC, hãng…"><select id="ckn" aria-label="Nhà cung cấp"></select></div>
+    <div class="tools"><input type="search" id="ckq" placeholder="Tìm tên chương trình, hãng, STT…"><select id="ckn" aria-label="Hãng"></select></div>
     <div class="cards ck-cards" id="ckcards"></div>
   </section>
 </main>
@@ -539,52 +536,41 @@ const kpi=(base,isSku)=>{const c=counts(base);
   $('fs').innerHTML=`<option value="">Tất cả tình trạng</option>`+list.slice(1).map(([k,l,v])=>`<option value="${k}"${S.st===k?' selected':''}>${esc(l)} (${fmt(v)})</option>`).join('');
   $('kpi').innerHTML=list.map(([k,l,v])=>`<button data-st="${k}" class="${S.st===k?'on ':''}${k==='out'||k==='alert'?'alert':''}"><strong>${fmt(v)}</strong><span>${l}</span></button>`).join('');};
 /* ===== Trang: Tồn kho / Theo dõi chiết khấu ===== */
-S.pg=location.hash==='#ck'?'ck':'ton';S.ckF='run';S.ckQ='';S.ckN='';
+S.pg=location.hash==='#ck'?'ck':'ton';S.ckF='all';S.ckQ='';S.ckN='';
 const PG={ton:['Tồn kho NCC · Peripherals','Mã GEARVN đang kinh doanh đối chiếu tồn kho HCM / HN của nhà cung cấp.<br>Số liệu chỉ cập nhật khi bấm "Làm mới".'],
-  ck:['Theo dõi chiết khấu · Peripherals','Chương trình chiết khấu bạn nhắn cho bot Telegram <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>.<br>Bấm "Làm mới" để thấy tin vừa nhắn.']};
+  ck:['Theo dõi chiết khấu · Peripherals','Chương trình chiết khấu thương mại nhập qua bot Telegram <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>.<br>Bấm "Làm mới" để thấy tin vừa nhắn.']};
 const pDate=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[1]?+m[2]-1:0,+m[1]):null;};
 const dShort=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():''):'—';
 const ckRows=()=>{const r=S.ck&&S.ck.rows;if(!r||r.length<2)return[];const h=r[0].map(hnorm),ix=k=>h.indexOf(k);
-  const c={id:ix('id'),at:ix('ngay nhan'),ncc:ix('ncc'),brand:ix('hang'),sp:ix('san pham'),ck:ix('ck'),val:ix('gia tri ck'),unit:ix('don vi'),loai:ix('loai ck'),dk:ix('dieu kien'),from:ix('tu ngay'),to:ix('den ngay'),note:ix('ghi chu'),paid:ix('da nhan tien'),raw:ix('tin nhan goc')};
+  const c={id:ix('stt'),name:ix('ten chuong trinh'),brand:ix('hang'),from:ix('tu ngay'),to:ix('den ngay'),got:ix('tien thuc nhan'),gotAt:ix('ngay thuc nhan'),lan:ix('cac lan nhan')};
   const g=(x,k)=>c[k]<0?'':String(x[c[k]]??'').trim();const today=new Date();today.setHours(0,0,0,0);
   return r.slice(1).filter(x=>x.some(v=>String(v).trim())).map(x=>{const o={};for(const k in c)o[k]=g(x,k);
-    o.f=pDate(o.from);o.t=pDate(o.to);const v=!o.val?null:o.unit==='%'?parseFloat(String(o.val).replace(',','.')):pp(o.val);o.v=v==null||isNaN(v)?null:v;
+    o.f=pDate(o.from);o.t=pDate(o.to);o.gd=pDate(o.gotAt);o.v=pp(o.got);
     o.left=o.t?Math.round((o.t-today)/864e5):null;
-    o.st=o.f&&o.f>today?'wait':o.left!=null&&o.left<0?'end':o.left!=null&&o.left<=7?'soon':'run';
-    o.prog=o.f&&o.t&&o.t>o.f?Math.max(0,Math.min(1,(today-o.f)/(o.t-o.f))):null;
-    o.prods=ckProds(o);return o;});};
-const ckProds=o=>{const q=nk(o.sp).split(' ').filter(t=>t&&!['ca','dong','tat','sp'].includes(t));if(!q.length)return[];
-  const bk=nk(o.brand),nc=hnorm(o.ncc);
-  return gvn.filter(g=>{if(bk&&!nk(g.brand+' '+g.name).includes(bk.split(' ')[0]))return false;if(!bk&&nc&&!hnorm(g.npp).includes(nc))return false;const t=' '+nk(g.name+' '+g.sku+' '+g.mancc)+' ';return q.every(w=>t.includes(' '+w+' ')||t.includes(w));});};
-const after=(o,cost)=>cost==null||o.v==null?null:o.unit==='%'?Math.round(cost*(1-o.v/100)):cost-o.v;
-const ckLabel={run:'Đang chạy',soon:'Sắp hết hạn',wait:'Chưa bắt đầu',end:'Đã hết hạn',unpaid:'Chưa nhận tiền',all:'Tất cả'};
+    o.st=o.v?'paid':o.f&&o.f>today?'wait':o.left!=null&&o.left<0?'done':'run';return o;});};
+const ckLabel={all:'Tất cả',run:'Đang chạy',done:'Kết thúc · chưa nhận tiền',paid:'Đã nhận tiền'};
 const renderCk=()=>{
   const all=ckRows();
-  const cnt={run:0,soon:0,wait:0,end:0,unpaid:0,all:all.length};all.forEach(o=>{cnt[o.st]++;if(o.st==='soon')cnt.run++;if(!o.paid)cnt.unpaid++;});
-  $('cksum').innerHTML=['run','soon','wait','end','unpaid','all'].map(k=>`<button type="button" data-f="${k}" class="${S.ckF===k?'on':''} ${k==='soon'||k==='unpaid'?'warn':''}">${ckLabel[k]} <b>${cnt[k]}</b></button>`).join('');
-  const nccs=[...new Set(all.map(o=>o.ncc).filter(Boolean))].sort();
-  $('ckn').innerHTML=`<option value="">Tất cả NCC</option>`+nccs.map(n=>`<option ${S.ckN===n?'selected':''}>${esc(n)}</option>`).join('');
+  const cnt={all:all.length,run:0,done:0,paid:0};all.forEach(o=>{if(o.st==='run'||o.st==='wait')cnt.run++;else cnt[o.st]++;});
+  $('cksum').innerHTML=['all','run','done','paid'].map(k=>`<button type="button" data-f="${k}" class="${S.ckF===k?'on':''} ${k==='done'?'warn':''}">${ckLabel[k]} <b>${cnt[k]}</b></button>`).join('');
+  const brands=[...new Set(all.map(o=>o.brand).filter(Boolean))].sort();
+  $('ckn').innerHTML=`<option value="">Tất cả hãng</option>`+brands.map(n=>`<option ${S.ckN===n?'selected':''}>${esc(n)}</option>`).join('');
   if(S.needPin){$('ckcards').innerHTML='';return;}
   if(!S.ck||S.ck.error||!all.length){
-    $('ckcards').innerHTML=`<div class="ck-empty"><h3>${S.ck&&S.ck.error?'Chưa đọc được sheet chiết khấu':'Chưa có chương trình nào'}</h3><p>Nhắn cho bot <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a> theo mẫu dưới, sau khoảng 1 phút bấm "Làm mới".</p><pre>#ck VSC Asus\nSP: TUF M3 Gen II\nCK: 200k/con\nLoại: CK sau\nĐK: gói 10 con\nTừ 1/12 đến 31/12</pre><p>Hoặc một dòng: <code>#ck VSC Asus | TUF M3 Gen II | 200k | 1/12-31/12</code>. Lệnh khác: /ds xem chương trình đang chạy, /nhan 12 đánh dấu đã nhận tiền, /xoa 12 xoá.</p>${S.ck&&S.ck.error?`<p class="ck-raw">${esc(S.ck.error)}</p>`:''}</div>`;return;}
+    $('ckcards').innerHTML=`<div class="ck-empty"><h3>${S.ck&&S.ck.error?'Chưa đọc được sheet chiết khấu':'Chưa có chương trình nào'}</h3><p>Nhắn cho bot <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>, sau khoảng 1 phút bấm "Làm mới".</p><pre>#ck CKTM Razer T12/2026 | Razer | 1/12-31/12</pre><p>Khi có tiền về: <code>/nhan 1 46.254.286 5/12</code>. Trả nhiều lần thì nhắn mỗi lần, bot tự cộng dồn. Lệnh khác: /ds xem danh sách, /xoa 1 xoá.</p>${S.ck&&S.ck.error?`<p class="ck-raw">${esc(S.ck.error)}</p>`:''}</div>`;return;}
   const q=nk(S.ckQ);
-  const list=all.filter(o=>(S.ckF==='all'||(S.ckF==='unpaid'?!o.paid:S.ckF==='run'?(o.st==='run'||o.st==='soon'):o.st===S.ckF))&&(!S.ckN||o.ncc===S.ckN)&&(!q||nk([o.ncc,o.brand,o.sp,o.loai,o.dk,o.note,o.prods.map(g=>g.name).join(' ')].join(' ')).includes(q)))
-    .sort((a,b)=>(a.left??9e9)-(b.left??9e9)||(+b.id)-(+a.id));
+  const list=all.filter(o=>(S.ckF==='all'||(S.ckF==='run'?(o.st==='run'||o.st==='wait'):o.st===S.ckF))&&(!S.ckN||o.brand===S.ckN)&&(!q||nk(o.id+' '+o.name+' '+o.brand).includes(q))).sort((a,b)=>(+a.id)-(+b.id));
   if(!list.length){$('ckcards').innerHTML=`<p class="note">Không có chương trình nào ở mục "${ckLabel[S.ckF]}".</p>`;return;}
-  $('ckcards').innerHTML=list.map(o=>{
-    const badge=o.st==='end'?'Đã hết hạn':o.st==='wait'?'Từ '+dShort(o.f):o.left!=null?(o.left===0?'Hết hạn hôm nay':'Còn '+o.left+' ngày'):'Không hạn';
-    const val=o.v!=null?(o.unit==='%'?o.v+'%':money(o.v)):esc(o.ck||'—');
-    const ps=o.prods.slice(0,4).map(g=>{const tot=(g.m||[]).reduce((a,x)=>a+(x.it&&x.it.total>0?x.it.total:0),0);const a=after(o,g.cost);const ln=a!=null&&g.promo?Math.round((g.promo-a)/g.promo*100):null;
-      return `<div class="ck-p"><b>${esc(g.name)}</b><span class="nums"><span>Tồn NCC <em>${tot}</em></span>${g.cost!=null?`<span>Nhập <em>${money(g.cost)}</em></span>`:''}${a!=null?`<span>Sau CK <em>${money(a)}</em></span>`:''}${g.promo?`<span>Bán <em>${money(g.promo)}</em></span>`:''}${ln!=null?`<span class="${ln<10?'lo':''}">LN <em class="${ln<10?'lo':''}">${ln}%</em></span>`:''}</span></div>`;}).join('');
-    return `<article class="ck-card s-${o.st}"><div class="ck-top"><span><b>#${esc(o.id)}</b> · ${esc([o.ncc,o.brand].filter(Boolean).join(' · ')||'—')}</span><span class="ck-badge">${badge}</span></div>
-      <div class="ck-val"><strong>${val}</strong>${o.v!=null&&o.ck&&nk(o.ck)!==nk(val)?`<span>${esc(o.ck)}</span>`:''}</div>
-      <h3>${esc(o.sp||'(chưa ghi sản phẩm)')}</h3>
-      ${o.loai||o.dk?`<div class="ck-meta">${o.loai?`<span>Loại: <b>${esc(o.loai)}</b></span>`:''}${o.dk?`<span>ĐK: <b>${esc(o.dk)}</b></span>`:''}</div>`:''}
-      <div class="ck-time"><span>${dShort(o.f)} → ${dShort(o.t)}</span>${o.prog!=null?`<span class="ck-bar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</div>
-      <span class="ck-paid ${o.paid?'':'no'}">${o.paid?'✓ Đã nhận tiền · '+esc(o.paid.replace(/^rồi\s*/i,'')):'Chưa nhận tiền'}</span>
-      ${o.note?`<div class="ck-raw">${esc(o.note)}</div>`:''}
-      ${ps?`<div class="ck-prods">${ps}${o.prods.length>4?`<span class="ck-raw">+${o.prods.length-4} sản phẩm khác</span>`:''}</div>`:o.sp?`<div class="ck-raw">Chưa dò ra sản phẩm GVN khớp với "${esc(o.sp)}".</div>`:''}
-    </article>`;}).join('')+(S.links&&S.links.ck?`<p class="note" style="grid-column:1/-1"><a href="${esc(S.links.ck)}" target="_blank" rel="noopener">Mở sheet chiết khấu</a> để sửa số liệu.</p>`:'');
+  const sum=list.reduce((a,o)=>a+(o.v||0),0);
+  const tag=o=>o.st==='paid'?'':o.st==='wait'?'<span class="ck-tag t-wait">Chưa bắt đầu</span>':o.st==='done'?'<span class="ck-tag t-done">Chờ tiền về</span>':o.left!=null?`<span class="ck-tag ${o.left<=7?'t-soon':''}">${o.left===0?'Hết hạn hôm nay':'Còn '+o.left+' ngày'}</span>`:'';
+  $('ckcards').innerHTML=`<div class="ck-wrap"><table class="ck-tbl"><thead><tr><th>STT</th><th>Thời gian CK</th><th>Tên chương trình</th><th>Hãng</th><th class="num">Tiền thực nhận</th><th>Ngày thực nhận</th></tr></thead><tbody>${list.map(o=>`<tr class="r-${o.st}">
+    <td data-l="STT" class="stt">${esc(o.id)}</td>
+    <td data-l="Thời gian CK"><span class="nw">${dShort(o.f)} → ${dShort(o.t)}</span>${tag(o)}</td>
+    <td data-l="Tên chương trình" class="nm">${esc(o.name||'—')}</td>
+    <td data-l="Hãng">${esc(o.brand||'—')}</td>
+    <td data-l="Tiền thực nhận" class="num">${o.v?`<b>${money(o.v)}</b>${o.lan&&o.lan.split('\n').length>1?`<small title="${esc(o.lan)}">${o.lan.split('\n').length} lần</small>`:''}`:'<span class="no">Chưa nhận</span>'}</td>
+    <td data-l="Ngày thực nhận">${o.gd?dShort(o.gd):'—'}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="4">Tổng ${list.length} chương trình</td><td class="num"><b>${money(sum)}</b></td><td></td></tr></tfoot></table></div>`+(S.links&&S.links.ck?`<p class="note"><a href="${esc(S.links.ck)}" target="_blank" rel="noopener">Mở sheet chiết khấu</a> để sửa số liệu.</p>`:'');
 };
 const renderPg=()=>{const ck=S.pg==='ck';$('pg-ton').hidden=ck;$('pg-ck').hidden=!ck;$('h1').textContent=PG[S.pg][0];$('hp').innerHTML=PG[S.pg][1];
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('on',a.dataset.pg===S.pg));document.title=ck?'Theo dõi chiết khấu · Peripherals':'Tồn kho NCC Peripherals';if(ck)renderCk();};
