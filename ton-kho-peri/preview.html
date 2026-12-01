@@ -542,7 +542,7 @@ S.pg=location.hash==='#ck'?'ck':'ton';S.ckF='run';S.ckQ='';S.ckN='';
 const PG={ton:['Tồn kho NCC · Peripherals','Mã GEARVN đang kinh doanh đối chiếu tồn kho HCM / HN của nhà cung cấp.<br>Số liệu chỉ cập nhật khi bấm "Làm mới".'],
   ck:['Theo dõi chiết khấu · Peripherals','Chương trình chiết khấu bạn nhắn cho bot Telegram <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>.<br>Bấm "Làm mới" để thấy tin vừa nhắn.']};
 const pDate=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[1]?+m[2]-1:0,+m[1]):null;};
-const dShort=d=>d?d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():''):'—';
+const dShort=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():''):'—';
 const ckRows=()=>{const r=S.ck&&S.ck.rows;if(!r||r.length<2)return[];const h=r[0].map(hnorm),ix=k=>h.indexOf(k);
   const c={id:ix('id'),at:ix('ngay nhan'),ncc:ix('ncc'),brand:ix('hang'),sp:ix('san pham'),ck:ix('ck'),val:ix('gia tri ck'),unit:ix('don vi'),loai:ix('loai ck'),dk:ix('dieu kien'),from:ix('tu ngay'),to:ix('den ngay'),note:ix('ghi chu'),paid:ix('da nhan tien'),raw:ix('tin nhan goc')};
   const g=(x,k)=>c[k]<0?'':String(x[c[k]]??'').trim();const today=new Date();today.setHours(0,0,0,0);
