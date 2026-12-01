@@ -247,7 +247,9 @@ body{padding-left:var(--sw)}
 .ck-tbl tfoot td{background:#f6f2e7;font-weight:600;border-bottom:0}
 .ck-tag{display:inline-block;margin-left:.5rem;padding:.0625rem .5rem;border-radius:999px;font-size:.75rem;font-weight:600;background:#e3f3ea;color:#1f5c40;white-space:nowrap}
 .ck-tag.t-soon{background:#fff1d6;color:#8a4b00}.ck-tag.t-done{background:#fde7e5;color:#9b1c13}.ck-tag.t-wait{background:#e5edff;color:#2849a3}
-.ck-tbl tr.r-paid td:first-child{box-shadow:inset 4px 0 0 #2f6f52}.ck-tbl tr.r-done td:first-child{box-shadow:inset 4px 0 0 #d84a3a}
+.ck-tbl tr.r-ok td:first-child{box-shadow:inset 4px 0 0 #2f6f52}.ck-tbl tr.r-end td:first-child{box-shadow:inset 4px 0 0 #d84a3a}.ck-tbl tr.r-wait td:first-child{box-shadow:inset 4px 0 0 #f5a524}.ck-tbl tr.r-run td:first-child{box-shadow:inset 4px 0 0 #5b8def}
+.ck-st{display:inline-block;padding:.125rem .625rem;border-radius:999px;font-size:.75rem;font-weight:600;white-space:nowrap}.st-run{background:#e5edff;color:#2849a3}.st-end{background:#fde7e5;color:#9b1c13}.st-wait{background:#fff1d6;color:#8a4b00}.st-ok{background:#e3f3ea;color:#1f5c40}
+.ck-tbl .stc small,.ck-tbl .bb small{display:block;margin-top:.25rem;font-size:.75rem;color:#55586a}.ck-tbl .stc .ck-tag{margin-left:0}.ck-tbl .late{color:#b3261e;font-weight:600}
 @media(max-width:40rem){.ck-wrap{overflow:visible;background:none;box-shadow:none}.ck-tbl thead{display:none}.ck-tbl,.ck-tbl tbody,.ck-tbl tr,.ck-tbl td,.ck-tbl tfoot{display:block}
  .ck-tbl tbody tr{margin-bottom:.75rem;border-radius:14px;background:#fffdf7;box-shadow:0 1px 3px rgba(20,22,58,.12);padding:.5rem 0}
  .ck-tbl td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:.375rem 1rem;text-align:right}.ck-tbl td::before{content:attr(data-l);color:#6b6f82;font-size:.8125rem;font-weight:500;text-align:left;flex:none}
@@ -543,36 +545,43 @@ const PG={ton:['Tồn kho NCC · Peripherals','Mã GEARVN đang kinh doanh đố
 const pDate=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[1]?+m[2]-1:0,+m[1]):null;};
 const dShort=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():''):'—';
 const ckRows=()=>{const r=S.ck&&S.ck.rows;if(!r||r.length<2)return[];const h=r[0].map(hnorm),ix=k=>h.indexOf(k);
-  const c={id:ix('stt'),name:ix('ten chuong trinh'),brand:ix('hang'),from:ix('tu ngay'),to:ix('den ngay'),bbck:ix('so bbck'),got:ix('tien thuc nhan'),gotAt:ix('ngay thuc nhan'),lan:ix('cac lan nhan')};
+  const c={id:ix('stt'),name:ix('ten chuong trinh'),brand:ix('hang'),from:ix('tu ngay'),to:ix('den ngay'),bbck:ix('so bbck'),bd:ix('ngay bbck'),got:ix('tien thuc nhan'),gotAt:ix('ngay thuc nhan'),lan:ix('cac lan nhan')};
   const g=(x,k)=>c[k]<0?'':String(x[c[k]]??'').trim();const today=new Date();today.setHours(0,0,0,0);
   return r.slice(1).filter(x=>x.some(v=>String(v).trim())).map(x=>{const o={};for(const k in c)o[k]=g(x,k);
-    o.f=pDate(o.from);o.t=pDate(o.to);o.gd=pDate(o.gotAt);o.v=pp(o.got);
+    o.f=pDate(o.from);o.t=pDate(o.to);o.gd=pDate(o.gotAt);o.v=pp(o.got);o.bdd=pDate(o.bd);
     o.left=o.t?Math.round((o.t-today)/864e5):null;
-    o.st=o.v?'paid':o.f&&o.f>today?'wait':o.left!=null&&o.left<0?'done':'run';return o;});};
-const ckLabel={all:'Tất cả',run:'Đang chạy',done:'Kết thúc · chưa nhận tiền',paid:'Đã nhận tiền'};
+    o.due=o.bdd?new Date(o.bdd.getTime()+30*864e5):null;o.dueLeft=o.due?Math.round((o.due-today)/864e5):null;
+    o.st=o.bbck&&o.v&&o.gd?'ok':o.bbck?'wait':o.left!=null&&o.left<0?'end':'run';return o;});};
+const ckLabel={all:'Tất cả',run:'Đang chạy',end:'Đã kết thúc',wait:'Đợi tiền về',ok:'Hoàn thành'};
 const renderCk=()=>{
   const all=ckRows();
-  const cnt={all:all.length,run:0,done:0,paid:0};all.forEach(o=>{if(o.st==='run'||o.st==='wait')cnt.run++;else cnt[o.st]++;});
-  $('cksum').innerHTML=['all','run','done','paid'].map(k=>`<button type="button" data-f="${k}" class="${S.ckF===k?'on':''} ${k==='done'?'warn':''}">${ckLabel[k]} <b>${cnt[k]}</b></button>`).join('');
+  const cnt={all:all.length,run:0,end:0,wait:0,ok:0};all.forEach(o=>cnt[o.st]++);
+  $('cksum').innerHTML=['all','run','end','wait','ok'].map(k=>`<button type="button" data-f="${k}" class="${S.ckF===k?'on':''} ${k==='end'?'warn':''}">${ckLabel[k]} <b>${cnt[k]}</b></button>`).join('');
   const brands=[...new Set(all.map(o=>o.brand).filter(Boolean))].sort();
   $('ckn').innerHTML=`<option value="">Tất cả hãng</option>`+brands.map(n=>`<option ${S.ckN===n?'selected':''}>${esc(n)}</option>`).join('');
   if(S.needPin){$('ckcards').innerHTML='';return;}
   if(!S.ck||S.ck.error||!all.length){
-    $('ckcards').innerHTML=`<div class="ck-empty"><h3>${S.ck&&S.ck.error?'Chưa đọc được sheet chiết khấu':'Chưa có chương trình nào'}</h3><p>Nhắn cho bot <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>, sau khoảng 1 phút bấm "Làm mới".</p><pre>#ck CKTM Razer T12/2026 | Razer | 1/12-31/12</pre><p>Khi có tiền về: <code>/nhan 1 46.254.286 5/12</code>. Trả nhiều lần thì nhắn mỗi lần, bot tự cộng dồn. Có biên bản: <code>/bbck 1 VBCKTM_0081GVN_RAZER_8562</code>. Lệnh khác: /ds xem danh sách, /xoa 1 xoá.</p>${S.ck&&S.ck.error?`<p class="ck-raw">${esc(S.ck.error)}</p>`:''}</div>`;return;}
+    $('ckcards').innerHTML=`<div class="ck-empty"><h3>${S.ck&&S.ck.error?'Chưa đọc được sheet chiết khấu':'Chưa có chương trình nào'}</h3><p>Nhắn cho bot <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>, sau khoảng 1 phút bấm "Làm mới".</p><pre>#ck CKTM Razer T12/2026 | Razer | 1/12-31/12</pre><p>Khi có tiền về: <code>/nhan 1 46.254.286 5/12</code>. Trả nhiều lần thì nhắn mỗi lần, bot tự cộng dồn. Có biên bản: <code>/bbck 1 VBCKTM_0081GVN_RAZER_8562 29/7</code> (ngày lập, tiền dự kiến về sau 30 ngày). Lệnh khác: /ds xem danh sách, /xoa 1 xoá.</p>${S.ck&&S.ck.error?`<p class="ck-raw">${esc(S.ck.error)}</p>`:''}</div>`;return;}
   const q=nk(S.ckQ);
-  const list=all.filter(o=>(S.ckF==='all'||(S.ckF==='run'?(o.st==='run'||o.st==='wait'):o.st===S.ckF))&&(!S.ckN||o.brand===S.ckN)&&(!q||nk(o.id+' '+o.name+' '+o.brand+' '+o.bbck).includes(q))).sort((a,b)=>(+a.id)-(+b.id));
+  const list=all.filter(o=>(S.ckF==='all'||o.st===S.ckF)&&(!S.ckN||o.brand===S.ckN)&&(!q||nk(o.id+' '+o.name+' '+o.brand+' '+o.bbck).includes(q))).sort((a,b)=>(+a.id)-(+b.id));
   if(!list.length){$('ckcards').innerHTML=`<p class="note">Không có chương trình nào ở mục "${ckLabel[S.ckF]}".</p>`;return;}
   const sum=list.reduce((a,o)=>a+(o.v||0),0);
-  const tag=o=>o.st==='paid'?'':o.st==='wait'?'<span class="ck-tag t-wait">Chưa bắt đầu</span>':o.st==='done'?'<span class="ck-tag t-done">Chờ tiền về</span>':o.left!=null?`<span class="ck-tag ${o.left<=7?'t-soon':''}">${o.left===0?'Hết hạn hôm nay':'Còn '+o.left+' ngày'}</span>`:'';
-  $('ckcards').innerHTML=`<div class="ck-wrap"><table class="ck-tbl"><thead><tr><th>STT</th><th>Thời gian CK</th><th>Tên chương trình</th><th>Hãng</th><th>Số BBCK</th><th class="num">Tiền thực nhận</th><th>Ngày thực nhận</th></tr></thead><tbody>${list.map(o=>`<tr class="r-${o.st}">
+  const today=new Date();today.setHours(0,0,0,0);
+  const stCell=o=>{const b=`<span class="ck-st st-${o.st}">${ckLabel[o.st]}</span>`;let sub='';
+    if(o.st==='run')sub=o.f&&o.f>today?'Bắt đầu '+dShort(o.f):o.left!=null?(o.left===0?'Kết thúc hôm nay':'Còn '+o.left+' ngày'):'';
+    else if(o.st==='end')sub='<span class="ck-tag t-done">Cần BBCK</span>';
+    else if(o.st==='wait')sub=o.due?(o.dueLeft<0?`<span class="late">Trễ ${-o.dueLeft} ngày</span> · dự kiến ${dShort(o.due)}`:`Dự kiến về ${dShort(o.due)}`):'';
+    return b+(sub?`<small>${sub}</small>`:'');};
+  $('ckcards').innerHTML=`<div class="ck-wrap"><table class="ck-tbl"><thead><tr><th>STT</th><th>Thời gian CK</th><th>Tên chương trình</th><th>Hãng</th><th>Số BBCK</th><th class="num">Tiền thực nhận</th><th>Ngày thực nhận</th><th>Trạng thái</th></tr></thead><tbody>${list.map(o=>`<tr class="r-${o.st}">
     <td data-l="STT" class="stt">${esc(o.id)}</td>
-    <td data-l="Thời gian CK"><span class="nw">${dShort(o.f)} → ${dShort(o.t)}</span>${tag(o)}</td>
+    <td data-l="Thời gian CK"><span class="nw">${dShort(o.f)} → ${dShort(o.t)}</span></td>
     <td data-l="Tên chương trình" class="nm">${esc(o.name||'—')}</td>
     <td data-l="Hãng">${esc(o.brand||'—')}</td>
-    <td data-l="Số BBCK" class="bb">${o.bbck?esc(o.bbck):'<span class="mute">—</span>'}</td>
+    <td data-l="Số BBCK" class="bb">${o.bbck?esc(o.bbck)+(o.bdd?`<small>${dShort(o.bdd)}</small>`:''):'<span class="mute">—</span>'}</td>
     <td data-l="Tiền thực nhận" class="num">${o.v?`<b>${money(o.v)}</b>${o.lan&&o.lan.split('\n').length>1?`<small title="${esc(o.lan)}">${o.lan.split('\n').length} lần</small>`:''}`:'<span class="no">Chưa nhận</span>'}</td>
-    <td data-l="Ngày thực nhận">${o.gd?dShort(o.gd):'—'}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="5">Tổng ${list.length} chương trình</td><td class="num"><b>${money(sum)}</b></td><td></td></tr></tfoot></table></div>`+(S.links&&S.links.ck?`<p class="note"><a href="${esc(S.links.ck)}" target="_blank" rel="noopener">Mở sheet chiết khấu</a> để sửa số liệu.</p>`:'');
+    <td data-l="Ngày thực nhận">${o.gd?dShort(o.gd):'—'}</td>
+    <td data-l="Trạng thái" class="stc">${stCell(o)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">Tổng ${list.length} chương trình</td><td class="num"><b>${money(sum)}</b></td><td></td><td></td></tr></tfoot></table></div>`+(S.links&&S.links.ck?`<p class="note"><a href="${esc(S.links.ck)}" target="_blank" rel="noopener">Mở sheet chiết khấu</a> để sửa số liệu.</p>`:'');
 };
 const renderPg=()=>{const ck=S.pg==='ck';$('pg-ton').hidden=ck;$('pg-ck').hidden=!ck;$('h1').textContent=PG[S.pg][0];$('hp').innerHTML=PG[S.pg][1];
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('on',a.dataset.pg===S.pg));document.title=ck?'Theo dõi chiết khấu · Peripherals':'Tồn kho NCC Peripherals';if(ck)renderCk();};
