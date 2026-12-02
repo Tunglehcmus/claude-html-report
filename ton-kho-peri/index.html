@@ -63,6 +63,8 @@ header .btn{background:#d70018;color:#fff;border:0}header .btn:hover{background:
 .kpi strong{display:block;font-size:clamp(1.5rem,3vw,2rem);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
 .kpi span{font-size:0.8125rem;color:var(--mute)}
 .kpi .alert strong{color:var(--red)}
+.btn[hidden]{display:none}
+.ckd{display:inline-flex;align-items:center;gap:.4rem;font-size:.875rem;color:var(--mute)}.ckd input{font:inherit;min-height:2.5rem;padding:.25rem .5rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .tools{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;padding-block:1rem 0.625rem}
 .tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .tabs button{min-height:2.5rem;padding:0 0.9333em;border:0;background:var(--bg);cursor:pointer;font-weight:500}
@@ -306,7 +308,7 @@ body{padding-left:var(--sw)}
   </section>
   <section id="pg-ck" hidden>
     <div class="ck-sum" id="cksum"></div>
-    <div class="tools"><input type="search" id="ckq" placeholder="Tìm tên chương trình, NCC, hãng, số BBCK…"><select id="ckc" aria-label="NCC"></select><select id="ckn" aria-label="Hãng"></select><select id="ckg" aria-label="Ngành hàng"></select><button class="btn" id="ckx" type="button">Xuất Excel</button></div>
+    <div class="tools"><input type="search" id="ckq" placeholder="Tìm tên chương trình, NCC, hãng, số BBCK…"><select id="ckc" aria-label="NCC"></select><select id="ckn" aria-label="Hãng"></select><select id="ckg" aria-label="Ngành hàng"></select><label class="ckd">Ngày tiền về từ <input type="date" id="ckd1"></label><label class="ckd">đến <input type="date" id="ckd2"></label><button class="btn" id="ckdx" type="button" hidden>Bỏ lọc ngày</button><button class="btn" id="ckx" type="button">Xuất Excel</button></div>
     <div class="cards ck-cards" id="ckcards"></div>
   </section>
 </main>
@@ -553,7 +555,7 @@ const kpi=(base,isSku)=>{const c=counts(base);
   $('fs').innerHTML=`<option value="">Tất cả tình trạng</option>`+list.slice(1).map(([k,l,v])=>`<option value="${k}"${S.st===k?' selected':''}>${esc(l)} (${fmt(v)})</option>`).join('');
   $('kpi').innerHTML=list.map(([k,l,v])=>`<button data-st="${k}" class="${S.st===k?'on ':''}${k==='out'||k==='alert'?'alert':''}"><strong>${fmt(v)}</strong><span>${l}</span></button>`).join('');};
 /* ===== Trang: Tồn kho / Theo dõi chiết khấu ===== */
-S.pg=location.hash==='#ck'?'ck':'ton';S.ckF='all';S.ckQ='';S.ckN='';S.ckC='';S.ckG='';
+S.pg=location.hash==='#ck'?'ck':'ton';S.ckF='all';S.ckQ='';S.ckN='';S.ckC='';S.ckG='';S.ckD1='';S.ckD2='';
 const PG={ton:['Tồn kho NCC · Peripherals','Mã GEARVN đang kinh doanh đối chiếu tồn kho HCM / HN của nhà cung cấp.<br>Số liệu chỉ cập nhật khi bấm "Làm mới".'],
   ck:['Theo dõi chiết khấu · Peripherals','Chương trình chiết khấu thương mại nhập qua bot Telegram <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>.<br>Bấm "Làm mới" để thấy tin vừa nhắn.']};
 const pDate=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[1]?+m[2]-1:0,+m[1]):null;};
@@ -567,6 +569,8 @@ const ckRows=()=>{const r=S.ck&&S.ck.rows;if(!r||r.length<2)return[];const h=r[0
     o.due=o.bdd?new Date(o.bdd.getTime()+30*864e5):null;o.dueLeft=o.due?Math.round((o.due-today)/864e5):null;
     o.st=o.bbck&&o.v&&o.gd?'ok':o.bbck?'wait':o.left!=null&&o.left<0?'end':'run';return o;});};
 const ckLabel={all:'Tất cả',run:'Đang chạy',end:'Đã kết thúc',wait:'Đợi tiền về',ok:'Hoàn thành'};
+const ckDay=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+const ckInRange=o=>{const a=ckDay(S.ckD1),b=ckDay(S.ckD2);if(!a&&!b)return true;if(!o.gd)return false;return(!a||o.gd>=a)&&(!b||o.gd<=b);};
 const renderCk=()=>{
   const all=ckRows();
   const cnt={all:all.length,run:0,end:0,wait:0,ok:0};all.forEach(o=>cnt[o.st]++);
@@ -580,8 +584,9 @@ const renderCk=()=>{
   if(S.needPin){$('ckcards').innerHTML='';return;}
   if(!S.ck||S.ck.error||!all.length){
     $('ckcards').innerHTML=`<div class="ck-empty"><h3>${S.ck&&S.ck.error?'Chưa đọc được sheet chiết khấu':'Chưa có chương trình nào'}</h3><p>Nhắn cho bot <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>, sau khoảng 1 phút bấm "Làm mới".</p><pre>#ck CKTM Razer T12/2026 | VSC | Razer | 1/12-31/12</pre><p>Khi có tiền về: <code>/nhan 1 46.254.286 5/12</code>. Trả nhiều lần thì nhắn mỗi lần, bot tự cộng dồn. Có biên bản: <code>/bbck 1 VBCKTM_0081GVN_RAZER_8562 29/7</code> (ngày lập, tiền dự kiến về sau 30 ngày). Lệnh khác: /ds xem danh sách, /xoa 1 xoá.</p>${S.ck&&S.ck.error?`<p class="ck-raw">${esc(S.ck.error)}</p>`:''}</div>`;return;}
+  $('ckdx').hidden=!(S.ckD1||S.ckD2);
   const q=nk(S.ckQ);
-  const list=all.filter(o=>(S.ckF==='all'||o.st===S.ckF)&&(!S.ckN||o.brand===S.ckN)&&(!S.ckC||o.ncc===S.ckC)&&(!S.ckG||o.nganh===S.ckG)&&(!q||nk(o.id+' '+o.name+' '+o.ncc+' '+o.brand+' '+o.bbck).includes(q))).sort((a,b)=>(+a.id)-(+b.id));
+  const list=all.filter(o=>(S.ckF==='all'||o.st===S.ckF)&&(!S.ckN||o.brand===S.ckN)&&(!S.ckC||o.ncc===S.ckC)&&(!S.ckG||o.nganh===S.ckG)&&ckInRange(o)&&(!q||nk(o.id+' '+o.name+' '+o.ncc+' '+o.brand+' '+o.bbck).includes(q))).sort((a,b)=>(+a.id)-(+b.id));
   if(!list.length){$('ckcards').innerHTML=`<p class="note">Không có chương trình nào ở mục "${ckLabel[S.ckF]}".</p>`;return;}
   S.ckList=list;
   const sum=list.reduce((a,o)=>a+(o.v||0),0), sumP=list.reduce((a,o)=>a+(o.p||0),0), sumB=list.reduce((a,o)=>a+(o.bba||0),0);
@@ -634,6 +639,8 @@ $('ckx').onclick=async()=>{
   }
   btn.disabled=false;btn.textContent=t0;
 };
+$('ckd1').onchange=e=>{S.ckD1=e.target.value;renderCk();};$('ckd2').onchange=e=>{S.ckD2=e.target.value;renderCk();};
+$('ckdx').onclick=()=>{S.ckD1=S.ckD2='';$('ckd1').value=$('ckd2').value='';renderCk();};
 $('ckq').oninput=e=>{S.ckQ=e.target.value;renderCk();};$('ckn').onchange=e=>{S.ckN=e.target.value;renderCk();};$('ckc').onchange=e=>{S.ckC=e.target.value;renderCk();};$('ckg').onchange=e=>{S.ckG=e.target.value;renderCk();};
 try{if(localStorage.getItem('peri_side')==='mini'){document.documentElement.dataset.side='mini';$('sbt').setAttribute('aria-label','Mở rộng menu');$('sbt').title='Mở rộng menu';}}catch(e){}
 $('sbt').onclick=()=>{const mini=document.documentElement.dataset.side!=='mini';if(mini)document.documentElement.dataset.side='mini';else delete document.documentElement.dataset.side;$('sbt').setAttribute('aria-label',mini?'Mở rộng menu':'Thu gọn menu');$('sbt').title=mini?'Mở rộng menu':'Thu gọn menu';try{localStorage.setItem('peri_side',mini?'mini':'');}catch(e){}setTimeout(()=>{try{xmasFit();}catch(e){}},250);};
