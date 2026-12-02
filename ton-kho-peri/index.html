@@ -629,18 +629,18 @@ const ckFull=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1)
 const ckSheetJS=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>no(new Error('cdn'));document.head.appendChild(s);});
 $('ckx').onclick=async()=>{
   const list=S.ckList||[];if(!list.length){alert('Chưa có dòng nào để xuất.');return;}
-  const H=['STT','Từ ngày','Đến ngày','Tên chương trình','NCC','Hãng','Ngành hàng','Số BBCK','Ngày BBCK','Tiền dự kiến','Tiền biên bản','Tiền thực nhận','Ngày thực nhận','Các lần nhận','Trạng thái','Dự kiến tiền về'];
+  const H=['STT','Thời gian CK','Tên chương trình','NCC','Hãng','Ngành hàng','Số BBCK','Ngày BBCK','Tiền dự kiến','Tiền biên bản','Tiền thực nhận','Ngày thực nhận','Các lần nhận','Trạng thái','Dự kiến tiền về'];
   const num=v=>v==null||v===''?'':v;
-  const rows=list.map(o=>[+o.id||o.id,ckFull(o.f),ckFull(o.t),o.name,o.ncc,o.brand,o.nganh,o.bbck,ckFull(o.bdd),num(o.p),num(o.bba),num(o.v),ckFull(o.gd),String(o.lan||'').replace(/\n/g,'; '),ckLabel[o.st],dueTxt(o)]);
-  rows.push(['Tổng '+list.length+' chương trình','','','','','','','','',list.reduce((a,o)=>a+(o.p||0),0),list.reduce((a,o)=>a+(o.bba||0),0),list.reduce((a,o)=>a+(o.v||0),0),'','','','']);
+  const rows=list.map(o=>[+o.id||o.id,(o.f||o.t)?ckFull(o.f)+' - '+ckFull(o.t):'',o.name,o.ncc,o.brand,o.nganh,o.bbck,ckFull(o.bdd),num(o.p),num(o.bba),num(o.v),ckFull(o.gd),String(o.lan||'').replace(/\n/g,'; '),ckLabel[o.st],dueTxt(o)]);
+  rows.push(['Tổng '+list.length+' chương trình','','','','','','','',list.reduce((a,o)=>a+(o.p||0),0),list.reduce((a,o)=>a+(o.bba||0),0),list.reduce((a,o)=>a+(o.v||0),0),'','','','']);
   const d=new Date(),fn='chiet-khau-peri-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.xlsx';
   const btn=$('ckx'),t0=btn.textContent;btn.disabled=true;btn.textContent='Đang xuất…';
   try{
     const X=await ckSheetJS(),ws=X.utils.aoa_to_sheet([H,...rows]);
-    ws['!cols']=[6,11,11,46,28,13,11,26,11,15,15,15,13,24,14,15].map(w=>({wch:w}));
+    ws['!cols']=[6,24,46,28,13,11,26,11,15,15,15,13,24,14,15].map(w=>({wch:w}));
     ws['!freeze']={xSplit:0,ySplit:1};ws['!views']=[{state:'frozen',ySplit:1}];
     const r0=rows.length+1;
-    for(let r=1;r<=r0;r++)for(const c of [9,10,11]){const a=X.utils.encode_cell({r,c});if(ws[a]&&typeof ws[a].v==='number')ws[a].z='#,##0';}
+    for(let r=1;r<=r0;r++)for(const c of [8,9,10]){const a=X.utils.encode_cell({r,c});if(ws[a]&&typeof ws[a].v==='number')ws[a].z='#,##0';}
     const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Chiết khấu');X.writeFile(wb,fn);
   }catch(e){
     const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
