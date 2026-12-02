@@ -244,6 +244,7 @@ body{padding-left:var(--sw)}
 .ck-sum button b{font-size:1.0625rem;font-variant-numeric:tabular-nums}
 .ck-sum button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ck-sum button.warn b{color:var(--amber)}.ck-sum button.on.warn b{color:inherit}
+.main.wide-ck,.wide-ck{max-width:min(96vw,128rem)}
 .ck-wrap{grid-column:1/-1;overflow-x:auto;border-radius:16px;background:#fffdf7;box-shadow:0 1px 3px rgba(20,22,58,.12)}
 .ck-tbl{width:100%;border-collapse:collapse;color:#141631;font-size:.875rem;line-height:1.4}
 .ck-tbl th{position:sticky;top:0;background:#f1ede2;text-align:left;font-weight:600;font-size:.8125rem;color:#3f4357;padding:.75rem 1rem;border-bottom:1px solid #e2dccb;white-space:nowrap}
@@ -256,6 +257,7 @@ body{padding-left:var(--sw)}
 .ck-tbl .no{color:#b3261e;font-weight:500}
 .ck-tbl .bb{font-size:.8125rem;word-break:break-all;max-width:14rem}.ck-tbl .mute{color:#8a8d9c}
 .ck-tbl .nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(min-width:40rem){.ck-wrap{overflow:visible}.ck-tbl{table-layout:auto}.ck-tbl th,.ck-tbl td{padding:.625rem .5rem}.ck-tbl th{white-space:normal;font-size:.75rem;line-height:1.25}.ck-tbl td:first-child,.ck-tbl th:first-child{padding-left:.75rem}.ck-tbl .stt{width:auto}.ck-tbl .nm{min-width:0}.ck-tbl .bb{max-width:none;word-break:normal;overflow-wrap:anywhere;font-size:.75rem}.ck-tbl .num{font-size:.8125rem}.ck-tbl .nw{font-size:.8125rem}.ck-tbl tfoot td{font-size:.8125rem}}
 .ck-tbl tfoot td{background:#f6f2e7;font-weight:600;border-bottom:0}
 .ck-tag{display:inline-block;margin-left:.5rem;padding:.0625rem .5rem;border-radius:999px;font-size:.75rem;font-weight:600;background:#e3f3ea;color:#1f5c40;white-space:nowrap}
 .ck-tag.t-soon{background:#fff1d6;color:#8a4b00}.ck-tag.t-done{background:#fde7e5;color:#9b1c13}.ck-tag.t-wait{background:#e5edff;color:#2849a3}
@@ -286,7 +288,7 @@ body{padding-left:var(--sw)}
   <div class="hbtn"><button class="btn" id="refresh">Làm mới</button><button class="btn theme" id="theme" type="button"></button><span id="upd">Đang tải…</span></div></div>
   <div class="hero"><div class="moon" aria-hidden="true"></div><img src="https://tunglehcmus.github.io/claude-html-report/ton-kho-peri/noel.webp" width="689" height="442" alt=""></div>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
   <div id="gate"></div>
   <section id="pg-ton">
   <div class="src" id="src"></div>
@@ -603,7 +605,7 @@ const renderCk=()=>{
     <td data-l="Trạng thái" class="stc">${stCell(o)}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="7">Tổng ${list.length} chương trình</td><td class="num"><b>${money(sumP)}</b></td><td class="num"><b>${money(sumB)}</b></td><td class="num"><b>${money(sum)}</b></td><td></td><td></td></tr></tfoot></table></div>`+(S.links&&S.links.ck?`<p class="note"><a href="${esc(S.links.ck)}" target="_blank" rel="noopener">Mở sheet chiết khấu</a> để sửa số liệu.</p>`:'');
 };
-const renderPg=()=>{const ck=S.pg==='ck';$('pg-ton').hidden=ck;$('pg-ck').hidden=!ck;$('h1').textContent=PG[S.pg][0];$('hp').innerHTML=PG[S.pg][1];
+const renderPg=()=>{const ck=S.pg==='ck';$('main').classList.toggle('wide-ck',ck);$('pg-ton').hidden=ck;$('pg-ck').hidden=!ck;$('h1').textContent=PG[S.pg][0];$('hp').innerHTML=PG[S.pg][1];
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('on',a.dataset.pg===S.pg));document.title=ck?'Theo dõi chiết khấu · Peripherals':'Tồn kho NCC Peripherals';if(ck)renderCk();};
 $('cksum').onclick=e=>{const b=e.target.closest('button');if(b){S.ckF=b.dataset.f;renderCk();}};
 $('ckq').oninput=e=>{S.ckQ=e.target.value;renderCk();};$('ckn').onchange=e=>{S.ckN=e.target.value;renderCk();};$('ckc').onchange=e=>{S.ckC=e.target.value;renderCk();};$('ckg').onchange=e=>{S.ckG=e.target.value;renderCk();};
