@@ -306,7 +306,7 @@ body{padding-left:var(--sw)}
   </section>
   <section id="pg-ck" hidden>
     <div class="ck-sum" id="cksum"></div>
-    <div class="tools"><input type="search" id="ckq" placeholder="Tìm tên chương trình, NCC, hãng, số BBCK…"><select id="ckc" aria-label="NCC"></select><select id="ckn" aria-label="Hãng"></select><select id="ckg" aria-label="Ngành hàng"></select></div>
+    <div class="tools"><input type="search" id="ckq" placeholder="Tìm tên chương trình, NCC, hãng, số BBCK…"><select id="ckc" aria-label="NCC"></select><select id="ckn" aria-label="Hãng"></select><select id="ckg" aria-label="Ngành hàng"></select><button class="btn" id="ckx" type="button">Xuất Excel</button></div>
     <div class="cards ck-cards" id="ckcards"></div>
   </section>
 </main>
@@ -583,6 +583,7 @@ const renderCk=()=>{
   const q=nk(S.ckQ);
   const list=all.filter(o=>(S.ckF==='all'||o.st===S.ckF)&&(!S.ckN||o.brand===S.ckN)&&(!S.ckC||o.ncc===S.ckC)&&(!S.ckG||o.nganh===S.ckG)&&(!q||nk(o.id+' '+o.name+' '+o.ncc+' '+o.brand+' '+o.bbck).includes(q))).sort((a,b)=>(+a.id)-(+b.id));
   if(!list.length){$('ckcards').innerHTML=`<p class="note">Không có chương trình nào ở mục "${ckLabel[S.ckF]}".</p>`;return;}
+  S.ckList=list;
   const sum=list.reduce((a,o)=>a+(o.v||0),0), sumP=list.reduce((a,o)=>a+(o.p||0),0), sumB=list.reduce((a,o)=>a+(o.bba||0),0);
   const today=new Date();today.setHours(0,0,0,0);
   const stCell=o=>{const b=`<span class="ck-st st-${o.st}">${ckLabel[o.st]}</span>`;let sub='';
@@ -608,6 +609,31 @@ const renderCk=()=>{
 const renderPg=()=>{const ck=S.pg==='ck';$('main').classList.toggle('wide-ck',ck);$('pg-ton').hidden=ck;$('pg-ck').hidden=!ck;$('h1').textContent=PG[S.pg][0];$('hp').innerHTML=PG[S.pg][1];
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('on',a.dataset.pg===S.pg));document.title=ck?'Theo dõi chiết khấu · Peripherals':'Tồn kho NCC Peripherals';if(ck)renderCk();};
 $('cksum').onclick=e=>{const b=e.target.closest('button');if(b){S.ckF=b.dataset.f;renderCk();}};
+/* Xuất Excel: các dòng đang hiển thị (theo bộ lọc / tìm kiếm) */
+const ckFull=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'';
+const ckSheetJS=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>no(new Error('cdn'));document.head.appendChild(s);});
+$('ckx').onclick=async()=>{
+  const list=S.ckList||[];if(!list.length){alert('Chưa có dòng nào để xuất.');return;}
+  const H=['STT','Từ ngày','Đến ngày','Tên chương trình','NCC','Hãng','Ngành hàng','Số BBCK','Ngày BBCK','Tiền dự kiến','Tiền biên bản','Tiền thực nhận','Ngày thực nhận','Các lần nhận','Trạng thái'];
+  const num=v=>v==null||v===''?'':v;
+  const rows=list.map(o=>[+o.id||o.id,ckFull(o.f),ckFull(o.t),o.name,o.ncc,o.brand,o.nganh,o.bbck,ckFull(o.bdd),num(o.p),num(o.bba),num(o.v),ckFull(o.gd),String(o.lan||'').replace(/\n/g,'; '),ckLabel[o.st]]);
+  rows.push(['Tổng '+list.length+' chương trình','','','','','','','','',list.reduce((a,o)=>a+(o.p||0),0),list.reduce((a,o)=>a+(o.bba||0),0),list.reduce((a,o)=>a+(o.v||0),0),'','','']);
+  const d=new Date(),fn='chiet-khau-peri-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.xlsx';
+  const btn=$('ckx'),t0=btn.textContent;btn.disabled=true;btn.textContent='Đang xuất…';
+  try{
+    const X=await ckSheetJS(),ws=X.utils.aoa_to_sheet([H,...rows]);
+    ws['!cols']=[6,11,11,46,28,13,11,26,11,15,15,15,13,24,14].map(w=>({wch:w}));
+    ws['!freeze']={xSplit:0,ySplit:1};ws['!views']=[{state:'frozen',ySplit:1}];
+    const r0=rows.length+1;
+    for(let r=1;r<=r0;r++)for(const c of [9,10,11]){const a=X.utils.encode_cell({r,c});if(ws[a]&&typeof ws[a].v==='number')ws[a].z='#,##0';}
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Chiết khấu');X.writeFile(wb,fn);
+  }catch(e){
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const csv='﻿'+[H,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=fn.replace('.xlsx','.csv');a.click();
+  }
+  btn.disabled=false;btn.textContent=t0;
+};
 $('ckq').oninput=e=>{S.ckQ=e.target.value;renderCk();};$('ckn').onchange=e=>{S.ckN=e.target.value;renderCk();};$('ckc').onchange=e=>{S.ckC=e.target.value;renderCk();};$('ckg').onchange=e=>{S.ckG=e.target.value;renderCk();};
 try{if(localStorage.getItem('peri_side')==='mini'){document.documentElement.dataset.side='mini';$('sbt').setAttribute('aria-label','Mở rộng menu');$('sbt').title='Mở rộng menu';}}catch(e){}
 $('sbt').onclick=()=>{const mini=document.documentElement.dataset.side!=='mini';if(mini)document.documentElement.dataset.side='mini';else delete document.documentElement.dataset.side;$('sbt').setAttribute('aria-label',mini?'Mở rộng menu':'Thu gọn menu');$('sbt').title=mini?'Mở rộng menu':'Thu gọn menu';try{localStorage.setItem('peri_side',mini?'mini':'');}catch(e){}setTimeout(()=>{try{xmasFit();}catch(e){}},250);};
