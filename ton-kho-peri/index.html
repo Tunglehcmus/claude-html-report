@@ -568,17 +568,20 @@ const PG={ton:['Tồn kho NCC · Peripherals','Mã GEARVN đang kinh doanh đố
   ck:['Theo dõi chiết khấu · Peripherals','Chương trình chiết khấu thương mại nhập qua bot Telegram <a href="https://t.me/traugia_bot" target="_blank" rel="noopener">@traugia_bot</a>.<br>Bấm "Làm mới" để thấy tin vừa nhắn.']};
 const pDate=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],m[1]?+m[2]-1:0,+m[1]):null;};
 const dShort=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+(d.getFullYear()!==new Date().getFullYear()?'/'+d.getFullYear():''):'—';
+const dueTxt=o=>!o.dueB?'':o.dueM?'T'+String(o.dueB.getMonth()+1).padStart(2,'0')+'/'+o.dueB.getFullYear():dShort(o.dueB);
 const ckRows=()=>{const r=S.ck&&S.ck.rows;if(!r||r.length<2)return[];const h=r[0].map(hnorm),ix=k=>h.indexOf(k);
   const c={id:ix('stt'),name:ix('ten chuong trinh'),brand:ix('hang'),ncc:ix('ncc'),from:ix('tu ngay'),to:ix('den ngay'),bbck:ix('so bbck'),bd:ix('ngay bbck'),got:ix('tien thuc nhan'),gotAt:ix('ngay thuc nhan'),lan:ix('cac lan nhan'),plan:ix('tien du kien'),bbamt:ix('tien bien ban'),nganh:ix('nganh hang')};
   const g=(x,k)=>c[k]<0?'':String(x[c[k]]??'').trim();const today=new Date();today.setHours(0,0,0,0);
   return r.slice(1).filter(x=>x.some(v=>String(v).trim())).map(x=>{const o={};for(const k in c)o[k]=g(x,k);
     o.f=pDate(o.from);o.t=pDate(o.to);o.gd=pDate(o.gotAt);o.v=pp(o.got);o.bdd=pDate(o.bd);o.p=pp(o.plan);o.bba=pp(o.bbamt);
     o.left=o.t?Math.round((o.t-today)/864e5):null;
-    o.due=o.bdd?new Date(o.bdd.getTime()+30*864e5):null;o.dueLeft=o.due?Math.round((o.due-today)/864e5):null;
+    if(o.bdd){o.dueA=new Date(o.bdd.getFullYear(),o.bdd.getMonth(),1);o.dueB=new Date(o.bdd.getFullYear(),o.bdd.getMonth()+1,0);o.dueM=true;}
+    else if(o.t){const x=new Date(o.t.getFullYear(),o.t.getMonth()+1,1);x.setDate(Math.min(o.t.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));o.dueA=o.dueB=x;}
+    o.due=o.dueB||null;o.dueLeft=o.dueB?Math.round((o.dueB-today)/864e5):null;
     o.st=o.bbck&&o.v&&o.gd?'ok':o.bbck?'wait':o.left!=null&&o.left<0?'end':'run';return o;});};
 const ckLabel={all:'Tất cả',run:'Đang chạy',end:'Đã kết thúc',wait:'Đợi tiền về',ok:'Hoàn thành'};
 const ckDay=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
-const ckInRange=o=>{const a=ckDay(S.ckD1),b=ckDay(S.ckD2);if(!a&&!b)return true;const d=o.gd||o.due;if(!d)return false;return(!a||d>=a)&&(!b||d<=b);};
+const ckInRange=o=>{const a=ckDay(S.ckD1),b=ckDay(S.ckD2);if(!a&&!b)return true;if(o.gd)return(!a||o.gd>=a)&&(!b||o.gd<=b);if(!o.dueA)return false;return(!a||o.dueB>=a)&&(!b||o.dueA<=b);};
 const renderCk=()=>{
   const all=ckRows();
   const cnt={all:all.length,run:0,end:0,wait:0,ok:0};all.forEach(o=>cnt[o.st]++);
@@ -600,8 +603,8 @@ const renderCk=()=>{
   const today=new Date();today.setHours(0,0,0,0);
   const stCell=o=>{const b=`<span class="ck-st st-${o.st}">${ckLabel[o.st]}</span>`;let sub='';
     if(o.st==='run')sub=o.f&&o.f>today?'Bắt đầu '+dShort(o.f):o.left!=null?(o.left===0?'Kết thúc hôm nay':'Còn '+o.left+' ngày'):'';
-    else if(o.st==='end')sub='<span class="ck-tag t-done">Cần BBCK</span>';
-    else if(o.st==='wait')sub=o.due?(o.dueLeft<0?`<span class="late">Trễ ${-o.dueLeft} ngày</span> · dự kiến ${dShort(o.due)}`:`Dự kiến về ${dShort(o.due)}`):'';
+    else if(o.st==='end')sub='<span class="ck-tag t-done">Cần BBCK</span>'+(o.dueB?` · dự kiến ${dueTxt(o)}`:'');
+    else if(o.st==='wait')sub=o.dueB?(o.dueLeft<0?`<span class="late">Trễ ${-o.dueLeft} ngày</span> · dự kiến ${dueTxt(o)}`:`Dự kiến về ${dueTxt(o)}`):'';
     return b+(sub?`<small>${sub}</small>`:'');};
   $('ckcards').innerHTML=`<div class="ck-wrap"><table class="ck-tbl"><thead><tr><th>STT</th><th>Thời gian CK</th><th>Tên chương trình</th><th>NCC</th><th>Hãng</th><th>Ngành hàng</th><th>Số BBCK</th><th class="num">Tiền dự kiến</th><th class="num">Tiền biên bản</th><th class="num">Tiền thực nhận</th><th>Ngày thực nhận</th><th>Trạng thái</th></tr></thead><tbody>${list.map(o=>`<tr class="r-${o.st}">
     <td data-l="STT" class="stt">${esc(o.id)}</td>
@@ -628,7 +631,7 @@ $('ckx').onclick=async()=>{
   const list=S.ckList||[];if(!list.length){alert('Chưa có dòng nào để xuất.');return;}
   const H=['STT','Từ ngày','Đến ngày','Tên chương trình','NCC','Hãng','Ngành hàng','Số BBCK','Ngày BBCK','Tiền dự kiến','Tiền biên bản','Tiền thực nhận','Ngày thực nhận','Các lần nhận','Trạng thái','Dự kiến tiền về'];
   const num=v=>v==null||v===''?'':v;
-  const rows=list.map(o=>[+o.id||o.id,ckFull(o.f),ckFull(o.t),o.name,o.ncc,o.brand,o.nganh,o.bbck,ckFull(o.bdd),num(o.p),num(o.bba),num(o.v),ckFull(o.gd),String(o.lan||'').replace(/\n/g,'; '),ckLabel[o.st],ckFull(o.due)]);
+  const rows=list.map(o=>[+o.id||o.id,ckFull(o.f),ckFull(o.t),o.name,o.ncc,o.brand,o.nganh,o.bbck,ckFull(o.bdd),num(o.p),num(o.bba),num(o.v),ckFull(o.gd),String(o.lan||'').replace(/\n/g,'; '),ckLabel[o.st],dueTxt(o)]);
   rows.push(['Tổng '+list.length+' chương trình','','','','','','','','',list.reduce((a,o)=>a+(o.p||0),0),list.reduce((a,o)=>a+(o.bba||0),0),list.reduce((a,o)=>a+(o.v||0),0),'','','','']);
   const d=new Date(),fn='chiet-khau-peri-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.xlsx';
   const btn=$('ckx'),t0=btn.textContent;btn.disabled=true;btn.textContent='Đang xuất…';
