@@ -339,15 +339,16 @@ const SOURCES=[
  {id:'hl-edra',ncc:'Hưng Long',brand:'E-Dra',tab:'TỒN KHO',cols:'A1:H2500',gid:1358451920,parser:'hl'},
  {id:'3h-hw',ncc:'3H',brand:'HyperWork',tab:'TỒN KHO',cols:'A1:P2500',gid:1961750201},
  {id:'spc-logi',ncc:'SPC',brand:'Logitech',tab:'TÔN KHO 2026',cols:'A1:F2500',gid:1819493241,hcmOnly:true,blank0:true},
- {id:'vsp-mc',ncc:'VSP',brand:'MChose',tab:'Tồn MC',cols:'A1:G2500',gid:443049677}];
+ {id:'vsp-mc',ncc:'VSP',brand:'MChose',tab:'Tồn MC',cols:'A1:G2500',gid:443049677},
+ {id:'tako-aula',ncc:'TAKO',brand:'AULA',tab:'TỒN KHO',cols:'A1:I2500',gid:514474254}];
 const GVN={id:'gvn',tab:'Báo Giá SP Peri',cols:'A1:M4000',gid:696525776};
-const NCCS=['DGW','VSC','Linh Kiệt','Mai Hoàng','Hưng Long','3H','SPC','VSP'];
+const NCCS=['DGW','VSC','Linh Kiệt','Mai Hoàng','Hưng Long','3H','SPC','VSP','TAKO'];
 const LOW=5;
 /*LOGIC-START*/
 const hnorm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
 const ck=s=>hnorm(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
 const nk=s=>hnorm(s).replace(/[^a-z0-9]+/g,' ').trim();
-const FIELD={name:[/^ten (san pham|hang)/,/^ten sp ton kho/,/^ten sp$/,/^model/,/san pham gearvn/],code:[/part number/,/^p\/n$/,/^id code$/,/^ma hang$/,/^ma sp$/,/^sn$/,/^ma san pham$/],mvt:[/^ma vat tu$/,/^mvt$/],hcm:[/hcm/,/^sg$/],hn:[/(^|[^a-z])hn([^a-z]|$)/,/ha noi/],qty:[/^ton kho$/,/^ton kho \d/],price:[/gia nhap/,/gia (xuat )?gvn|gvnq/,/gia dai l/,/^bao gia/,/^gia/],note:[/ghi chu/,/^note$/,/^lich ve hang/],sku:[/sku gearvn/,/^sku gvn$/],gvnname:[/^ten sp gearvn$/]};
+const FIELD={name:[/^ten (san pham|hang)/,/^ten vat tu$/,/^ten sp ton kho/,/^ten sp$/,/^model/,/san pham gearvn/],code:[/part number/,/^p\/n$/,/^id code$/,/^ma hang$/,/^ma sp$/,/^sn$/,/^ma san pham$/],mvt:[/^ma vat tu$/,/^mvt$/],stt:[/^stt$/],hcm:[/hcm/,/^sg$/],hn:[/(^|[^a-z])hn([^a-z]|$)/,/ha noi/],qty:[/^ton kho$/,/^ton kho \d/],price:[/gia nhap/,/gia (xuat )?gvn|gvnq/,/gia dai l/,/^bao gia/,/^gia/],note:[/ghi chu/,/^note$/,/^lich ve hang/],sku:[/sku gearvn/,/^sku gvn$/],gvnname:[/^ten sp gearvn$/]};
 const ALLRE=Object.values(FIELD).flat();
 const detect=rows=>{
   const col={},rowOf={},lim=Math.min(rows.length,7);
@@ -448,7 +449,7 @@ const link=(gvn,items)=>{
     if(!res.size&&g.mancc&&hnorm(g.npp).includes('hung long')){for(const k of modelKeys(g.mancc)){let c=I.model.get(k)||[];if(c.length>1){const gc=colorsOf(g.mancc+' '+g.name);const sc=c.map(it=>[...it.col].filter(x=>gc.has(x)).length),mx=Math.max(...sc);if(mx>0)c=c.filter((_,i)=>sc[i]===mx);}put(c,'model');if(res.size)break;}}
     put(kwMatch(g,items,GK,new Set([...res.keys()].map(it=>it.src.ncc))),'từ khóa');
     g.m=[...res].map(([it,t])=>({it,t}));
-    g.live=hnorm(g.status)==='con hang';
+    g.live=hnorm(g.status)==='con hang'||(hnorm(g.brand)==='aula'&&hnorm(g.npp).includes('tako'));
     if(g.live)g.m.forEach(x=>x.it.gvn.push(g.name||g.sku));
     g.m.forEach(x=>{if(!x.it.gvnAll.includes(g))x.it.gvnAll.push(g);});
     g.inScope=g.live&&!SKIP_BRANDS.includes(hnorm(g.brand).replace(/[^a-z0-9]/g,''))&&(g.m.length>0||NCCS.some(x=>hnorm(g.npp).includes(hnorm(x))));
