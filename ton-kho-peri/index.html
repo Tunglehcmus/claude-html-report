@@ -148,6 +148,7 @@ tr.al td:first-child{box-shadow:inset 3px 0 var(--red)}
 .gate{border:1px solid var(--line);border-radius:10px;padding:1rem;margin-top:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
 @media(max-width:600px){.sc img.stk{max-width:74px;max-height:72px}.sc .bar,.sc small.sum,.sc .err{margin-right:4.75rem}.src{display:flex;overflow-x:auto;gap:0.5rem;padding-block:0.75rem;scroll-snap-type:x mandatory}.sc{flex:0 0 13.125rem;scroll-snap-align:start}table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:0.5rem;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:0.1875rem 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:0.7812rem;font-weight:400;text-align:left}.stack td.w{display:block;text-align:left}.stack td.w::before{display:none}tr.al td:first-child{box-shadow:none}tr.al{box-shadow:inset 3px 0 var(--red);padding-left:0.5rem}}
 
+#xmasbox{margin-top:1rem}#xmasbox:empty{display:none}
 .xmas{position:relative;overflow:hidden;border-radius:22px;min-height:9.25rem;background:radial-gradient(120% 90% at 70% 0%,#2f4aa8 0%,#1d2a6b 55%,#151d4c 100%);color:#fff;display:flex;align-items:center;gap:0.5rem;padding:0.875rem 1.125rem 0;isolation:isolate}
 .xmas .x-txt{position:relative;z-index:3;flex:1 1 auto;min-width:0;padding-bottom:1.875rem}
 .xmas .x-txt b{display:block;font-family:Fredoka,Geist,system-ui,sans-serif;font-weight:600;font-size:clamp(1.25rem,2.1vw,1.75rem);line-height:1.2;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.18)}
@@ -186,7 +187,6 @@ tr.al td:first-child{box-shadow:inset 3px 0 var(--red)}
 .xmas .x-msg button{margin-top:0.5rem;border:0;background:#14163a;color:#fff;font:600 0.75rem/1.5 Geist,system-ui,sans-serif;padding:0.4667em 0.8em;border-radius:999px;cursor:pointer}
 @keyframes x-hop{0%,60%,100%{transform:translateY(0) scaleY(1)}20%{transform:translateY(-14px) scaleY(1.04)}45%{transform:translateY(0) scaleY(.9)}}
 @media(max-width:600px){.xmas{flex:0 0 18.75rem;order:-1;scroll-snap-align:start;min-height:11.25rem;padding:0.75rem 0.75rem 0}.xmas .x-txt{padding-bottom:2.125rem}.xmas .x-txt b{font-size:1.25rem}.xmas .x-txt small{font-size:0.75rem}.xmas .x-art{width:140px;min-height:170px}.xmas .tree{left:0;bottom:10px;width:54px;height:90px;z-index:0}.xmas .santa{left:26px;width:100px;height:134px;z-index:1}.xmas .x-gift{left:78px;bottom:0;transform:scale(.8);transform-origin:left bottom}.xmas.open .x-txt{position:static}.xmas.open .x-msg{position:absolute;left:0.625rem;right:0.625rem;top:0.625rem;z-index:5;max-width:none}.xmas .x-msg p{font-size:0.875rem}}
-@media(min-width:601px){.xmas{flex-direction:column;align-items:stretch;gap:.5rem;min-height:15rem}.xmas .x-txt{flex:none;padding-bottom:0}.xmas .x-txt small{font-size:.875rem;line-height:1.45}.xmas .x-art{flex:none;margin-top:auto;width:300px;min-height:0;height:140px;align-self:flex-start;transform:scale(.7);transform-origin:left bottom}.xmas.open .x-msg{max-width:none}}
 @media(prefers-reduced-motion:reduce){.xmas .x-fly{display:none}.xmas *{animation:none!important}}
 
 html[data-snow="off"] .psnow,html[data-snow="off"] .xmas .x-snow,html[data-snow="off"] .xmas .x-fly{display:none}
@@ -305,6 +305,7 @@ body{padding-left:var(--sw)}
   <div id="gate"></div>
   <section id="pg-ton">
   <div class="src" id="src"></div>
+  <div id="xmasbox"></div>
   <div class="kpi" id="kpi" hidden></div>
   <div class="tools">
     <div class="tabs"><button id="t-sku" class="on">Theo SKU GVN</button><button id="t-ncc">Tồn kho NCC</button></div>
@@ -517,8 +518,7 @@ if(!st||!Array.isArray(st.o)||st.o.length!==N)st={o:shuffle(-1),i:0};
 return()=>{if(st.i>=N)st={o:shuffle(st.o[N-1]),i:0};const m=XMAS_MSGS[st.o[st.i++]];try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}return m;};})();
 document.addEventListener('click',e=>{const g=e.target.closest('#xmas .x-gift'),c=e.target.closest('#xmas .x-close');if(!g&&!c)return;const x=document.getElementById('xmas');if(c){x.classList.remove('open');x.querySelector('.x-gift').setAttribute('aria-expanded','false');return;}
 const d=new Date(),m=xmasNext();x.querySelector('.x-msg small').textContent='🎁 Quà Noel cho bạn · '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');x.querySelector('.x-msg p').textContent=m;x.classList.remove('open');void x.offsetWidth;x.classList.add('open');g.setAttribute('aria-expanded','true');});
-const xmasFit=()=>{const x=document.getElementById('xmas'),g=x&&x.parentElement;if(!g)return;const n=[...g.children].filter(e=>e!==x&&e.offsetParent!==null).length,c=getComputedStyle(g).gridTemplateColumns.split(' ').length,r=c-(n%c);x.style.gridColumn=r===c?'1 / -1':'span '+r;};
-addEventListener('resize',()=>xmasFit());
+
 const renderSrc=()=>{
   const seen={};let memChg=false;$('src').innerHTML=SOURCES.map((s,ix)=>{const d=data[s.id],it=d.items||[],c=counts(it),n=it.length||1;
     const known=c.in+c.low+c.out,outR=known?c.out/known:0;
@@ -526,7 +526,7 @@ const renderSrc=()=>{
     const bar=d.items?`<div class="big">${c.in+c.low}<span>còn</span></div><div class="bar">${['in','low','out','na'].map(k=>c[k]?`<i class="i-${k}" style="width:${c[k]/n*100}%" title="${STL[k]}: ${c[k]}"></i>`:'').join('')}</div><small class="sum">${c.out} hết${c.low?` · ${c.low} sắp hết`:''}${c.na?` · ${c.na} chưa có số`:''}</small>`:'';
     let k;if(d.items){const set=STICKERS[mood],n=(seen[mood]=(seen[mood]||0)+1)-1;k=set[n%set.length];if(STK_MEM[s.id]!==k){STK_MEM[s.id]=k;memChg=true;}}else k=STK_MEM[s.id]||STK_DEF[ix%STK_DEF.length];
     const st=d.state==='loading'?'<small>Đang tải…</small>':d.err?`<span class="err">${esc(d.err)}</span>`:d.bad?'<span class="err">Không nhận ra cột của tab này.</span>':'';
-    return `<div class="sc k${ix%4}${S.src===s.id?' on':''}" data-src="${s.id}" role="button" tabindex="0"><div class="top"><b>${esc(s.ncc)} · ${esc(s.brand)}</b>${url(s)?`<a href="${url(s)}" target="_blank" rel="noopener">Mở sheet</a>`:''}</div>${bar}${st}${stkImg(k)}</div>`;}).join('')+XMAS_HTML;xmasFit();
+    return `<div class="sc k${ix%4}${S.src===s.id?' on':''}" data-src="${s.id}" role="button" tabindex="0"><div class="top"><b>${esc(s.ncc)} · ${esc(s.brand)}</b>${url(s)?`<a href="${url(s)}" target="_blank" rel="noopener">Mở sheet</a>`:''}</div>${bar}${st}${stkImg(k)}</div>`;}).join('');{const xb=document.getElementById('xmasbox');if(xb&&!xb.firstChild)xb.innerHTML=XMAS_HTML;}
   if(memChg)try{localStorage.setItem('peri_stk',JSON.stringify(STK_MEM))}catch(e){}
 };
 const fillSel=(id,label,vals,cur)=>{$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');};
@@ -710,7 +710,7 @@ document.addEventListener('mousedown',e=>{if(!$('ckpop').hidden&&!e.target.close
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ckpop').hidden)kClose();});
 $('ckq').oninput=e=>{S.ckQ=e.target.value;renderCk();};$('ckn').onchange=e=>{S.ckN=e.target.value;renderCk();};$('ckc').onchange=e=>{S.ckC=e.target.value;renderCk();};$('ckg').onchange=e=>{S.ckG=e.target.value;renderCk();};
 try{if(localStorage.getItem('peri_side')==='mini'){document.documentElement.dataset.side='mini';$('sbt').setAttribute('aria-label','Mở rộng menu');$('sbt').title='Mở rộng menu';}}catch(e){}
-$('sbt').onclick=()=>{const mini=document.documentElement.dataset.side!=='mini';if(mini)document.documentElement.dataset.side='mini';else delete document.documentElement.dataset.side;$('sbt').setAttribute('aria-label',mini?'Mở rộng menu':'Thu gọn menu');$('sbt').title=mini?'Mở rộng menu':'Thu gọn menu';try{localStorage.setItem('peri_side',mini?'mini':'');}catch(e){}setTimeout(()=>{try{xmasFit();}catch(e){}},250);};
+$('sbt').onclick=()=>{const mini=document.documentElement.dataset.side!=='mini';if(mini)document.documentElement.dataset.side='mini';else delete document.documentElement.dataset.side;$('sbt').setAttribute('aria-label',mini?'Mở rộng menu':'Thu gọn menu');$('sbt').title=mini?'Mở rộng menu':'Thu gọn menu';try{localStorage.setItem('peri_side',mini?'mini':'');}catch(e){}};
 document.querySelector('.side-nav').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();S.pg=a.dataset.pg;try{history.replaceState(null,'',S.pg==='ck'?'#ck':'#'+S.view);}catch(err){}renderPg();try{scrollTo({top:0});}catch(err){}};
 const render=()=>{
   gate();renderSrc();renderPg();
