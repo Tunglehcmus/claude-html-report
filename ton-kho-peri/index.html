@@ -187,6 +187,17 @@ tr.al td:first-child{box-shadow:inset 3px 0 var(--red)}
 .xmas .x-msg button{margin-top:0.5rem;border:0;background:#14163a;color:#fff;font:600 0.75rem/1.5 Geist,system-ui,sans-serif;padding:0.4667em 0.8em;border-radius:999px;cursor:pointer}
 @keyframes x-hop{0%,60%,100%{transform:translateY(0) scaleY(1)}20%{transform:translateY(-14px) scaleY(1.04)}45%{transform:translateY(0) scaleY(.9)}}
 @media(max-width:600px){.xmas{flex:0 0 18.75rem;order:-1;scroll-snap-align:start;min-height:11.25rem;padding:0.75rem 0.75rem 0}.xmas .x-txt{padding-bottom:2.125rem}.xmas .x-txt b{font-size:1.25rem}.xmas .x-txt small{font-size:0.75rem}.xmas .x-art{width:140px;min-height:170px}.xmas .tree{left:0;bottom:10px;width:54px;height:90px;z-index:0}.xmas .santa{left:26px;width:100px;height:134px;z-index:1}.xmas .x-gift{left:78px;bottom:0;transform:scale(.8);transform-origin:left bottom}.xmas.open .x-txt{position:static}.xmas.open .x-msg{position:absolute;left:0.625rem;right:0.625rem;top:0.625rem;z-index:5;max-width:none}.xmas .x-msg p{font-size:0.875rem}}
+@media(max-width:600px){
+#src{display:none}
+#pg-ton{display:flex;flex-direction:column}
+#pg-ton #xmasbox{order:9;margin-top:1.25rem}
+#pg-ton .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding-block:.75rem .5rem}
+#pg-ton .tools .tabs,#pg-ton .tools input[type=search],#pg-ton .tools #fs{grid-column:1/-1}
+#pg-ton .tools .tabs button{flex:1}
+#pg-ton .tools select{width:100%;min-width:0;text-overflow:ellipsis}
+#kpi{display:flex;overflow-x:auto;gap:.5rem;background:none;border:0;border-radius:0;padding-bottom:.25rem;scroll-snap-type:x proximity}
+#kpi button{flex:0 0 auto;min-width:7.5rem;border:1px solid var(--line);border-radius:10px;scroll-snap-align:start}
+}
 @media(prefers-reduced-motion:reduce){.xmas .x-fly{display:none}.xmas *{animation:none!important}}
 
 html[data-snow="off"] .psnow,html[data-snow="off"] .xmas .x-snow,html[data-snow="off"] .xmas .x-fly{display:none}
