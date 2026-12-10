@@ -78,7 +78,7 @@ header .btn{background:#d70018;color:#fff;border:0}header .btn:hover{background:
 .tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .tabs button{min-height:2.5rem;padding:0 0.9333em;border:0;background:var(--bg);cursor:pointer;font-weight:500}
 .tabs button.on{background:var(--ink);color:var(--bg)}
-input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}.sq{position:relative;display:flex;flex:1 1 13.75rem;min-width:0}.sq input[type=search]{flex:1 1 auto;min-width:0;padding-right:2.5rem}.qx{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);width:2.25rem;height:2.25rem;border:0;border-radius:50%;background:var(--line);color:var(--ink);font:400 1.375rem/1 Geist,system-ui,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}.qx[hidden]{display:none}.qx:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}.sq{position:relative;display:flex;flex:1 1 13.75rem;min-width:0}.sq input[type=search]{flex:1 1 auto;min-width:0;padding-right:2.5rem}.qx{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);width:2.25rem;height:2.25rem;border:0;border-radius:50%;background:var(--line);color:var(--ink);font:400 1.375rem/1 Geist,system-ui,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.sq input:placeholder-shown+.qx{display:none}.qx:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 input[type=search]{min-height:2.5rem;font-size:1rem;padding:0 0.75rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);flex:1 1 13.75rem}
 select{min-height:2.5rem;padding:0 0.5333em;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:0.875rem}
 label.ck{display:flex;gap:0.5rem;align-items:center;font-size:0.8438rem;color:var(--mute);white-space:nowrap}
@@ -321,7 +321,7 @@ body{padding-left:var(--sw)}
   <div class="kpi" id="kpi" hidden></div>
   <div class="tools">
     <div class="tabs"><button id="t-sku" class="on">Theo SKU GVN</button><button id="t-ncc">Tồn kho NCC</button></div>
-    <span class="sq"><input type="search" id="q" placeholder="Tìm SKU, tên, mã NCC, part number…" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Xóa nội dung tìm kiếm" hidden>×</button></span>
+    <span class="sq"><input type="search" id="q" placeholder="Tìm SKU, tên, mã NCC, part number…" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Xóa nội dung tìm kiếm">×</button></span>
     <select id="fn" aria-label="Nhà cung cấp"></select>
     <select id="fb" aria-label="Hãng"></select>
     <select id="fs" aria-label="Tình trạng"></select>
@@ -332,7 +332,7 @@ body{padding-left:var(--sw)}
   </section>
   <section id="pg-ck" hidden>
     <div class="ck-sum" id="cksum"></div>
-    <div class="tools"><span class="sq"><input type="search" id="ckq" placeholder="Tìm tên chương trình, NCC, hãng, số BBCK…" autocomplete="off"><button type="button" class="qx" id="ckqx" aria-label="Xóa nội dung tìm kiếm" hidden>×</button></span><select id="ckc" aria-label="NCC"></select><select id="ckn" aria-label="Hãng"></select><select id="ckg" aria-label="Ngành hàng"></select><div class="ckdr"><input id="ckdr" readonly placeholder="Ngày tiền về" aria-label="Ngày tiền về" aria-haspopup="dialog"><div class="ckpop" id="ckpop" role="dialog" aria-label="Chọn ngày tiền về" hidden></div></div><button class="btn" id="ckx" type="button">Xuất Excel</button></div>
+    <div class="tools"><span class="sq"><input type="search" id="ckq" placeholder="Tìm tên chương trình, NCC, hãng, số BBCK…" autocomplete="off"><button type="button" class="qx" id="ckqx" aria-label="Xóa nội dung tìm kiếm">×</button></span><select id="ckc" aria-label="NCC"></select><select id="ckn" aria-label="Hãng"></select><select id="ckg" aria-label="Ngành hàng"></select><div class="ckdr"><input id="ckdr" readonly placeholder="Ngày tiền về" aria-label="Ngày tiền về" aria-haspopup="dialog"><div class="ckpop" id="ckpop" role="dialog" aria-label="Chọn ngày tiền về" hidden></div></div><button class="btn" id="ckx" type="button">Xuất Excel</button></div>
     <div class="cards ck-cards" id="ckcards"></div>
   </section>
 </main>
@@ -756,7 +756,7 @@ const render=()=>{
   S.rows=rows;
 };
 const set=(k,v)=>{S[k]=v;S.limit=200;render();};
-$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b),t=()=>{btn.hidden=!inp.value;};inp.addEventListener('input',t);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input'));t();inp.focus();};t();});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
+$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
 const view=v=>{S.view=v;S.st='';S.brand='';S.limit=200;try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);}catch(e){}render();};
 $('t-sku').onclick=()=>view('sku');$('t-ncc').onclick=()=>view('ncc');
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='ck'){S.pg='ck';renderPg();return;}if(h==='sku'||h==='ncc'){S.pg='ton';view(h);}});
