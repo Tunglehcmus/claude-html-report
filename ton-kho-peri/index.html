@@ -324,7 +324,7 @@ body{padding-left:var(--sw)}
   <div class="kpi" id="kpi" hidden></div>
   <div class="tools">
     <div class="tabs"><button id="t-sku" class="on">Theo SKU GVN</button><button id="t-ncc">Tồn kho NCC</button></div>
-    <span class="sq"><input type="search" id="q" placeholder="Tìm SKU, tên, mã NCC, part number…" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Xóa nội dung tìm kiếm">×</button></span>
+    <span class="sq"><input type="search" id="q" placeholder="Tìm SKU, tên… hoặc “chuột logitech dưới 1tr”" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Xóa nội dung tìm kiếm">×</button></span>
     <select id="fn" aria-label="Nhà cung cấp"></select>
     <select id="fb" aria-label="Hãng"></select>
     <select id="fs" aria-label="Tình trạng"></select>
@@ -549,7 +549,7 @@ const CHATSTOP=new Set('hn hcm tphcm sg hanoi da a ak ah ma nay co ko khong k li
 const LOCRE=/^(?:(?:hn|hcm|tphcm|sg|hanoi|ha noi|sai gon|tp hcm)\b\s*)+/;
 let QNOTE='',QTOK=[],QLOC={};
 /* Lọc theo từ khóa: gõ ngắn = mỗi từ tìm riêng (AND); dán đoạn chat = tự bắt tên sản phẩm. hays: mảng chuỗi đã chuẩn hóa của từng dòng. Trả về hàm kiểm tra theo chỉ số dòng. */
-const smartQ=(raw,hays,names)=>{
+const smartQ0=(raw,hays,names)=>{
   QNOTE='';QTOK=[];QLOC={};const txt=String(raw||'').replace(/⏎/g,'\n');
   if(!txt.trim())return ()=>true;
   const sub=t=>{QTOK=t;return i=>t.every(x=>hays[i].includes(x));};
@@ -575,6 +575,35 @@ const smartQ=(raw,hays,names)=>{
   const tk=[...new Set(lines.join(' ').split(' ').filter(x=>x.length>1&&!CHATSTOP.has(x)))];
   QTOK=tk;QNOTE=tk.join(' ')+' · không thấy đúng sản phẩm này (có thể đã EOL / ngừng nhập)';return ()=>false;
 };
+/* Giá trong câu tìm: "dưới 1tr", "trên 500k", "từ 1tr đến 2tr", "tầm 1tr5" → lọc theo giá bán GVN */
+const parsePrice=raw=>{
+  let t=String(raw||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
+  const NUM='(\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?)\\s*(?:(tr|trieu|m)(\\d{1,2})?|(k|nghin|ngan|d|vnd))?(?![a-z0-9])';
+  const val=(n,u1,tail,u2)=>{let x;if(/^\d{1,3}([.,]\d{3})+$/.test(n))x=parseFloat(n.replace(/[.,]/g,''));else x=parseFloat(n.replace(',','.'));
+    if(u1){if(tail)x=parseFloat(String(Math.trunc(x))+'.'+tail);return Math.round(x*1e6);}
+    if(u2==='k'||u2==='nghin'||u2==='ngan')return Math.round(x*1e3);
+    if(u2||x>=1000)return Math.round(x);
+    return Math.round(x*(x<100?1e6:1e3));};
+  let min=null,max=null;
+  const fm=v=>v.toLocaleString('vi-VN')+'đ';
+  const run=(re,fn)=>{t=t.replace(re,(...a)=>fn(a)??' ');};
+  run(new RegExp('\\btu\\s+'+NUM+'\\s*(?:den|toi|-)\\s*'+NUM,'g'),a=>{min=val(a[1],a[2],a[3],a[4]);max=val(a[5],a[6],a[7],a[8]);});
+  run(new RegExp('\\b'+NUM+'\\s*-\\s*'+NUM,'g'),a=>{if(!(a[2]||a[4]||a[6]||a[8]))return a[0];min=val(a[1],a[2],a[3],a[4]);max=val(a[5],a[6],a[7],a[8]);});
+  run(new RegExp('(?:\\bduoi|<=?|\\bnho hon|\\btoi da|\\bkhong qua|\\bre hon|\\bthap hon|\\bmax)\\s*'+NUM,'g'),a=>{max=val(a[1],a[2],a[3],a[4]);});
+  run(new RegExp('(?:\\btren|>=?|\\blon hon|\\btoi thieu|\\bcao hon|\\bmin)\\s*'+NUM,'g'),a=>{min=val(a[1],a[2],a[3],a[4]);});
+  run(new RegExp('(?:\\bkhoang|\\btam|\\bquanh|\\bgan)\\s*'+NUM,'g'),a=>{const v=val(a[1],a[2],a[3],a[4]);min=Math.round(v*.85);max=Math.round(v*1.15);});
+  if(min==null&&max==null)return {rest:raw,active:false};
+  const d=min!=null&&max!=null?`${fm(min)} – ${fm(max)}`:max!=null?`< ${fm(max)}`:`> ${fm(min)}`;
+  return {rest:t.replace(/⏎/g,'\n').replace(/[ \t]+/g,' '),active:true,min,max,note:'lọc giá bán '+d};
+};
+const smartQ=(raw,hays,names,prices)=>{
+  const pr=parsePrice(raw);
+  const f=smartQ0(pr.active?pr.rest:raw,hays,names);
+  if(!pr.active)return f;
+  QNOTE=(QNOTE?QNOTE+' · ':'')+pr.note;
+  return i=>{const v=prices&&prices[i];return f(i)&&v!=null&&(pr.min==null||v>=pr.min)&&(pr.max==null||v<=pr.max);};
+};
+
 
 /* Bôi vàng từ khóa đang tìm trong chữ hiển thị (khớp không phân biệt dấu/hoa thường) */
 const hl=text=>{const t=String(text??'');if(!QTOK.length||!t)return esc(t);
@@ -597,7 +626,7 @@ const rowsSku=()=>{
   if(S.src)r=r.filter(x=>x.it&&x.it.src.id===S.src);
   const base=r;
   if(S.st)r=r.filter(x=>x.state===S.st);
-  {const hs=r.map(x=>hnorm([x.g.name,x.g.sku,x.g.mancc,x.g.brand,x.ncc,x.it&&x.it.code,x.it&&x.it.name].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(x=>x.g.name));r=r.filter((x,i)=>P(i));}
+  {const hs=r.map(x=>hnorm([x.g.name,x.g.sku,x.g.mancc,x.g.brand,x.ncc,x.it&&x.it.code,x.it&&x.it.name].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(x=>x.g.name),r.map(x=>x.g.promo??x.g.retail));r=r.filter((x,i)=>P(i));}
   const keep=new Set(r.map(x=>x.g));r=allR.filter(x=>keep.has(x.g));
   return {base,r};
 };
@@ -606,7 +635,7 @@ const rowsNcc=()=>{
   if(S.ncc)r=r.filter(i=>i.src.ncc===S.ncc);if(S.brand)r=r.filter(i=>hnorm(i.src.brand)===hnorm(S.brand));if(S.src)r=r.filter(i=>i.src.id===S.src);
   const base=r;
   if(S.st==='alert')r=r.filter(i=>i.state==='out'&&i.gvn.length);else if(S.st==='nomatch')r=r.filter(i=>!i.gvnAll.length);else if(S.st)r=r.filter(i=>i.state===S.st);
-  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(i=>i.name));r=r.filter((x,i)=>P(i));}
+  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(i=>i.name),r.map(i=>{const v=i.gvnAll.map(g=>g.promo??g.retail).filter(x=>x!=null);return v.length?Math.min(...v):null;}));r=r.filter((x,i)=>P(i));}
   return {base,r};
 };
 const ORD={out:0,low:1,na:2,in:3,nomatch:4};
