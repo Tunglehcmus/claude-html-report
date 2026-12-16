@@ -149,6 +149,8 @@ tr.al td:first-child{box-shadow:inset 3px 0 var(--red)}
 .gate{border:1px solid var(--line);border-radius:10px;padding:1rem;margin-top:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
 @media(max-width:600px){.sc img.stk{max-width:74px;max-height:72px}.sc .bar,.sc small.sum,.sc .err{margin-right:4.75rem}.src{display:flex;overflow-x:auto;gap:0.5rem;padding-block:0.75rem;scroll-snap-type:x mandatory}.sc{flex:0 0 13.125rem;scroll-snap-align:start}table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:0.5rem;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:0.1875rem 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:0.7812rem;font-weight:400;text-align:left}.stack td.w{display:block;text-align:left}.stack td.w::before{display:none}tr.al td:first-child{box-shadow:none}tr.al{box-shadow:inset 3px 0 var(--red);padding-left:0.5rem}}
 
+
+.chip.hit{background:#ffe14d;color:#1b1b1f;border-radius:6px;padding:.1rem .45rem;box-shadow:0 0 0 1px #ffe14d}.chip.hit strong{color:#1b1b1f}
 mark.hit{background:#ffe14d;color:#1b1b1f;border-radius:3px;padding:0 .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #xmasbox{margin-top:1rem}#xmasbox:empty{display:none}
 .xmas{position:relative;overflow:hidden;border-radius:22px;min-height:9.25rem;background:radial-gradient(120% 90% at 70% 0%,#2f4aa8 0%,#1d2a6b 55%,#151d4c 100%);color:#fff;display:flex;align-items:center;gap:0.5rem;padding:0.875rem 1.125rem 0;isolation:isolate}
@@ -545,15 +547,16 @@ const renderSrc=()=>{
 const fillSel=(id,label,vals,cur)=>{$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');};
 const CHATSTOP=new Set('hn hcm tphcm sg hanoi da a ak ah ma nay co ko khong k lich ve anh chi em ha nha nhe oi cho hoi xin check giup con hang het khi bao ad pls vay the sao duoc chua cap nhat la va hay cua ton kho'.split(' '));
 const LOCRE=/^(?:(?:hn|hcm|tphcm|sg|hanoi|ha noi|sai gon|tp hcm)\b\s*)+/;
-let QNOTE='',QTOK=[];
+let QNOTE='',QTOK=[],QLOC={};
 /* Lọc theo từ khóa: gõ ngắn = mỗi từ tìm riêng (AND); dán đoạn chat = tự bắt tên sản phẩm. hays: mảng chuỗi đã chuẩn hóa của từng dòng. Trả về hàm kiểm tra theo chỉ số dòng. */
 const smartQ=(raw,hays)=>{
-  QNOTE='';QTOK=[];const txt=String(raw||'').replace(/⏎/g,'\n');
+  QNOTE='';QTOK=[];QLOC={};const txt=String(raw||'').replace(/⏎/g,'\n');
   if(!txt.trim())return ()=>true;
   const all=t=>{QTOK=t;return i=>t.every(x=>hays[i].includes(x));};
   const pasted=/[\n@]/.test(txt)||txt.length>60;
-  if(!pasted){const t=nk(txt).split(' ').filter(Boolean);return all(t);}
-  const clean=txt.replace(/@[^@\n]*/g,' ');
+  const clean=txt.replace(/@[^@\n]*/g,' ');const nt=' '+nk(clean)+' ';
+  if(/ (hn|hanoi|ha noi) /.test(nt))QLOC.hn=true;if(/ (hcm|tphcm|sg|sai gon|tp hcm) /.test(nt))QLOC.hcm=true;
+  if(!pasted){const t=nk(txt).split(' ').filter(x=>x&&!((QLOC.hn||QLOC.hcm)&&['hn','hcm','tphcm','sg'].includes(x)));return all(t);}
   const lines=clean.split(/\n+/).map(l=>nk(l).replace(LOCRE,'').trim()).filter(Boolean);
   const cnt=t=>{if(!t.length)return 0;let n=0;for(let i=0;i<hays.length;i++)if(t.every(x=>hays[i].includes(x)))n++;return n;};
   for(const l of lines){
@@ -774,7 +777,7 @@ const render=()=>{
   const RANK={in:0,low:1,out:2,na:3,nomatch:4};
   const BP={logitech:1,asus:5,razer:6,akko:3,dareu:4,atk:2,rapoo:9,warrior:10,flydigi:7,veekos:8,hyperwork:11};
   const bp=b=>{const k=String(b||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(BP[k])return BP[k];let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))%997;return 0;};
-  const chip=(l,v,z)=>`<span class="chip">${l}<strong class="${z?'zero':''}">${v}</strong></span>`;
+  const chip=(l,v,z)=>`<span class="chip${(l==='HCM'&&QLOC.hcm)||(l==='HN'&&QLOC.hn)?' hit':''}">${l}<strong class="${z?'zero':''}">${v}</strong></span>`;
   if(isSku){
     $('cards').innerHTML=groups.slice(0,S.limit).map(({g,rs})=>{const best=rs.reduce((a,x)=>RANK[x.state]<RANK[a]?x.state:a,'nomatch');
       return `<article class="pc s-${best} bp${bp(g.brand||(rs.find(x=>x.it)||{it:{src:{}}}).it.src.brand)}"><h3>${hl(g.name||g.sku)}</h3>${(()=>{const nm=[...new Set(rs.map(x=>x.it&&x.it.name).filter(Boolean))];return nm.length?`<div class="tag">${nm.map(hl).join('<br>')}</div>`:'';})()}<div class="pr">${chip('Nhập:',g.cost!=null?money(g.cost):'—')}${chip('Bán:',g.promo!=null?money(g.promo):'—')}</div><div class="nl">${rs.map(({it,ncc,state})=>`<div class="nr"><b>${esc(ncc||'Chưa khớp NCC')}</b><span class="qs">${it?chip('HCM',qs(it,'hcm'),qv(it,'hcm')===0)+chip('HN',qs(it,'hn'),qv(it,'hn')===0):''}</span>${pill(state)}</div>`).join('')}</div></article>`;}).join('');
