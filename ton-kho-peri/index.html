@@ -324,7 +324,7 @@ body{padding-left:var(--sw)}
   <div class="kpi" id="kpi" hidden></div>
   <div class="tools">
     <div class="tabs"><button id="t-sku" class="on">Theo SKU GVN</button><button id="t-ncc">Tồn kho NCC</button></div>
-    <span class="sq"><input type="search" id="q" placeholder="Tìm SKU, tên… hoặc “chuột logitech dưới 1tr”" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Xóa nội dung tìm kiếm">×</button></span>
+    <span class="sq"><input type="search" id="q" placeholder="Tìm sản phẩm…" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Xóa nội dung tìm kiếm">×</button></span>
     <select id="fn" aria-label="Nhà cung cấp"></select>
     <select id="fb" aria-label="Hãng"></select>
     <select id="fs" aria-label="Tình trạng"></select>
@@ -828,7 +828,7 @@ const render=()=>{
   S.rows=rows;
 };
 const set=(k,v)=>{S[k]=v;S.limit=200;render();};
-$('q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();$('q').value=t.trim().replace(/\s*\n+\s*/g,' ⏎ ');$('q').dispatchEvent(new Event('input',{bubbles:true}));}});try{if(matchMedia('(max-width:600px)').matches)$('q').placeholder='Tìm: chuột logitech dưới 1tr';}catch(e){}$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
+$('q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();$('q').value=t.trim().replace(/\s*\n+\s*/g,' ⏎ ');$('q').dispatchEvent(new Event('input',{bubbles:true}));}});$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
 const view=v=>{S.view=v;S.st='';S.brand='';S.limit=200;try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);}catch(e){}render();};
 $('t-sku').onclick=()=>view('sku');$('t-ncc').onclick=()=>view('ncc');
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='ck'){S.pg='ck';renderPg();return;}if(h==='sku'||h==='ncc'){S.pg='ton';view(h);}});
