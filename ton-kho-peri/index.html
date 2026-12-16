@@ -149,6 +149,7 @@ tr.al td:first-child{box-shadow:inset 3px 0 var(--red)}
 .gate{border:1px solid var(--line);border-radius:10px;padding:1rem;margin-top:1rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
 @media(max-width:600px){.sc img.stk{max-width:74px;max-height:72px}.sc .bar,.sc small.sum,.sc .err{margin-right:4.75rem}.src{display:flex;overflow-x:auto;gap:0.5rem;padding-block:0.75rem;scroll-snap-type:x mandatory}.sc{flex:0 0 13.125rem;scroll-snap-align:start}table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:0.5rem;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:0.1875rem 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:0.7812rem;font-weight:400;text-align:left}.stack td.w{display:block;text-align:left}.stack td.w::before{display:none}tr.al td:first-child{box-shadow:none}tr.al{box-shadow:inset 3px 0 var(--red);padding-left:0.5rem}}
 
+mark.hit{background:#ffe14d;color:#1b1b1f;border-radius:3px;padding:0 .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #xmasbox{margin-top:1rem}#xmasbox:empty{display:none}
 .xmas{position:relative;overflow:hidden;border-radius:22px;min-height:9.25rem;background:radial-gradient(120% 90% at 70% 0%,#2f4aa8 0%,#1d2a6b 55%,#151d4c 100%);color:#fff;display:flex;align-items:center;gap:0.5rem;padding:0.875rem 1.125rem 0;isolation:isolate}
 .xmas .x-txt{position:relative;z-index:3;flex:1 1 auto;min-width:0;padding-bottom:1.875rem}
@@ -544,12 +545,12 @@ const renderSrc=()=>{
 const fillSel=(id,label,vals,cur)=>{$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');};
 const CHATSTOP=new Set('hn hcm tphcm sg hanoi da a ak ah ma nay co ko khong k lich ve anh chi em ha nha nhe oi cho hoi xin check giup con hang het khi bao ad pls vay the sao duoc chua cap nhat la va hay cua ton kho'.split(' '));
 const LOCRE=/^(?:(?:hn|hcm|tphcm|sg|hanoi|ha noi|sai gon|tp hcm)\b\s*)+/;
-let QNOTE='';
+let QNOTE='',QTOK=[];
 /* Lọc theo từ khóa: gõ ngắn = mỗi từ tìm riêng (AND); dán đoạn chat = tự bắt tên sản phẩm. hays: mảng chuỗi đã chuẩn hóa của từng dòng. Trả về hàm kiểm tra theo chỉ số dòng. */
 const smartQ=(raw,hays)=>{
-  QNOTE='';const txt=String(raw||'').replace(/⏎/g,'\n');
+  QNOTE='';QTOK=[];const txt=String(raw||'').replace(/⏎/g,'\n');
   if(!txt.trim())return ()=>true;
-  const all=t=>i=>t.every(x=>hays[i].includes(x));
+  const all=t=>{QTOK=t;return i=>t.every(x=>hays[i].includes(x));};
   const pasted=/[\n@]/.test(txt)||txt.length>60;
   if(!pasted){const t=nk(txt).split(' ').filter(Boolean);return all(t);}
   const clean=txt.replace(/@[^@\n]*/g,' ');
@@ -562,9 +563,19 @@ const smartQ=(raw,hays)=>{
   const tk=[...new Set(lines.join(' ').split(' ').filter(x=>x.length>1&&!CHATSTOP.has(x)))];
   const df=tk.map(x=>hays.reduce((n,h)=>n+(h.includes(x)?1:0),0));
   let req=-1;df.forEach((d,j)=>{if(d>0&&(req<0||d<df[req]))req=j;});
-  if(req>=0&&tk.filter((x,j)=>df[j]>0).length>=2){const rq=tk[req];QNOTE=tk.join(' ')+' (gần đúng, không thấy đúng mã này)';return i=>hays[i].includes(rq);}
-  QNOTE=tk.join(' ');return ()=>false;
+  if(req>=0&&tk.filter((x,j)=>df[j]>0).length>=2){const rq=tk[req];QTOK=tk;QNOTE=tk.join(' ')+' (gần đúng, không thấy đúng mã này)';return i=>hays[i].includes(rq);}
+  QTOK=tk;QNOTE=tk.join(' ');return ()=>false;
 };
+/* Bôi vàng từ khóa đang tìm trong chữ hiển thị (khớp không phân biệt dấu/hoa thường) */
+const hl=text=>{const t=String(text??'');if(!QTOK.length||!t)return esc(t);
+  let n='';const pos=[];
+  for(let i=0;i<t.length;i++){const c=t[i].normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();for(const ch of c){n+=ch;pos.push(i);}}
+  const mark=new Array(t.length).fill(false);
+  for(const k of QTOK){if(!k)continue;let j=n.indexOf(k);while(j>=0){for(let q=j;q<j+k.length;q++)mark[pos[q]]=true;j=n.indexOf(k,j+k.length);}}
+  let o='',on=false;
+  for(let i=0;i<t.length;i++){if(mark[i]!==on){o+=on?'</mark>':'<mark class="hit">';on=mark[i];}o+=esc(t[i]);}
+  return o+(on?'</mark>':'');};
+
 const rowsSku=()=>{
   const q=hnorm(S.q);let r=[];
   for(const g of gvn){if(!g.inScope)continue;
@@ -766,10 +777,10 @@ const render=()=>{
   const chip=(l,v,z)=>`<span class="chip">${l}<strong class="${z?'zero':''}">${v}</strong></span>`;
   if(isSku){
     $('cards').innerHTML=groups.slice(0,S.limit).map(({g,rs})=>{const best=rs.reduce((a,x)=>RANK[x.state]<RANK[a]?x.state:a,'nomatch');
-      return `<article class="pc s-${best} bp${bp(g.brand||(rs.find(x=>x.it)||{it:{src:{}}}).it.src.brand)}"><h3>${esc(g.name||g.sku)}</h3>${(()=>{const nm=[...new Set(rs.map(x=>x.it&&x.it.name).filter(Boolean))];return nm.length?`<div class="tag">${nm.map(esc).join('<br>')}</div>`:'';})()}<div class="pr">${chip('Nhập:',g.cost!=null?money(g.cost):'—')}${chip('Bán:',g.promo!=null?money(g.promo):'—')}</div><div class="nl">${rs.map(({it,ncc,state})=>`<div class="nr"><b>${esc(ncc||'Chưa khớp NCC')}</b><span class="qs">${it?chip('HCM',qs(it,'hcm'),qv(it,'hcm')===0)+chip('HN',qs(it,'hn'),qv(it,'hn')===0):''}</span>${pill(state)}</div>`).join('')}</div></article>`;}).join('');
+      return `<article class="pc s-${best} bp${bp(g.brand||(rs.find(x=>x.it)||{it:{src:{}}}).it.src.brand)}"><h3>${hl(g.name||g.sku)}</h3>${(()=>{const nm=[...new Set(rs.map(x=>x.it&&x.it.name).filter(Boolean))];return nm.length?`<div class="tag">${nm.map(hl).join('<br>')}</div>`:'';})()}<div class="pr">${chip('Nhập:',g.cost!=null?money(g.cost):'—')}${chip('Bán:',g.promo!=null?money(g.promo):'—')}</div><div class="nl">${rs.map(({it,ncc,state})=>`<div class="nr"><b>${esc(ncc||'Chưa khớp NCC')}</b><span class="qs">${it?chip('HCM',qs(it,'hcm'),qv(it,'hcm')===0)+chip('HN',qs(it,'hn'),qv(it,'hn')===0):''}</span>${pill(state)}</div>`).join('')}</div></article>`;}).join('');
   }else{
     $('cards').innerHTML=rows.slice(0,S.limit).map(i=>{const h=i.hcm.v==null&&i.hn.v==null&&i.qty.v!=null?fmt(i.qty.v):(i.hcm.ok?'OK':i.hcm.v==null?'—':fmt(i.hcm.v)),n=i.hn.ok?'OK':i.hn.v==null?'—':fmt(i.hn.v);
-      return `<article class="pc s-${i.state} bp${bp(i.src.brand)}"><h3>${esc(i.name)}</h3>${i.gvnAll.length?`<div class="gv">${i.gvnAll.map(g=>`GVN: ${esc(g.name||g.sku)}${g.live?'':` <i>(${esc(g.status||'không có tình trạng')})</i>`}`).join('<br>')}</div>`:'<div><span class="nb">Chưa kinh doanh</span></div>'}<div class="tag">${esc(i.src.ncc)} · ${esc(i.src.brand)}${i.group?' · '+esc(i.group):''}${i.note?' · '+esc(i.note):''}</div><div class="tag">Mã: ${esc([i.code,i.mvt].filter(Boolean).join(' · ')||'—')}</div><div class="nr">${chip('HCM',h,h==='0')}${chip('HN',n,n==='0')}${i.price?chip('Giá',money(i.price)):''}${pill(i.state)}</div></article>`;}).join('');
+      return `<article class="pc s-${i.state} bp${bp(i.src.brand)}"><h3>${hl(i.name)}</h3>${i.gvnAll.length?`<div class="gv">${i.gvnAll.map(g=>`GVN: ${hl(g.name||g.sku)}${g.live?'':` <i>(${esc(g.status||'không có tình trạng')})</i>`}`).join('<br>')}</div>`:'<div><span class="nb">Chưa kinh doanh</span></div>'}<div class="tag">${esc(i.src.ncc)} · ${esc(i.src.brand)}${i.group?' · '+esc(i.group):''}${i.note?' · '+esc(i.note):''}</div><div class="tag">Mã: ${hl([i.code,i.mvt].filter(Boolean).join(' · ')||'—')}</div><div class="nr">${chip('HCM',h,h==='0')}${chip('HN',n,n==='0')}${i.price?chip('Giá',money(i.price)):''}${pill(i.state)}</div></article>`;}).join('');
   }
   if(!rows.length)$('cards').innerHTML=`<div class="empty">${loading?'Đang tải dữ liệu từ Google Sheet…':'Không có sản phẩm nào khớp bộ lọc.'}</div>`;
   $('more').innerHTML=total>S.limit?`<button class="btn" id="mo">Xem thêm ${fmt(Math.min(200,total-S.limit))} ${isSku?'sản phẩm':'dòng'} (còn ${fmt(total-S.limit)})</button>`:'';
