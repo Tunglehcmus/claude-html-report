@@ -579,19 +579,19 @@ const smartQ0=(raw,hays,names)=>{
 const parsePrice=raw=>{
   let t=String(raw||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase();
   const NUM='(\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?)\\s*(?:(tr|trieu|m)(\\d{1,2})?|(k|nghin|ngan|d|vnd))?(?![a-z0-9])';
-  const val=(n,u1,tail,u2)=>{let x;if(/^\d{1,3}([.,]\d{3})+$/.test(n))x=parseFloat(n.replace(/[.,]/g,''));else x=parseFloat(n.replace(',','.'));
+  const val=(n,u1,tail,u2,loose)=>{let x;if(/^\d{1,3}([.,]\d{3})+$/.test(n))x=parseFloat(n.replace(/[.,]/g,''));else x=parseFloat(n.replace(',','.'));
     if(u1){if(tail)x=parseFloat(String(Math.trunc(x))+'.'+tail);return Math.round(x*1e6);}
     if(u2==='k'||u2==='nghin'||u2==='ngan')return Math.round(x*1e3);
     if(u2||x>=1000)return Math.round(x);
-    return Math.round(x*(x<100?1e6:1e3));};
+    return loose?Math.round(x*(x<100?1e6:1e3)):null;};
   let min=null,max=null;
   const fm=v=>v.toLocaleString('vi-VN')+'đ';
-  const run=(re,fn)=>{t=t.replace(re,(...a)=>fn(a)??' ');};
-  run(new RegExp('\\btu\\s+'+NUM+'\\s*(?:den|toi|-)\\s*'+NUM,'g'),a=>{min=val(a[1],a[2],a[3],a[4]);max=val(a[5],a[6],a[7],a[8]);});
-  run(new RegExp('\\b'+NUM+'\\s*-\\s*'+NUM,'g'),a=>{if(!(a[2]||a[4]||a[6]||a[8]))return a[0];min=val(a[1],a[2],a[3],a[4]);max=val(a[5],a[6],a[7],a[8]);});
-  run(new RegExp('(?:\\bduoi|<=?|\\bnho hon|\\btoi da|\\bkhong qua|\\bre hon|\\bthap hon|\\bmax)\\s*'+NUM,'g'),a=>{max=val(a[1],a[2],a[3],a[4]);});
-  run(new RegExp('(?:\\btren|>=?|\\blon hon|\\btoi thieu|\\bcao hon|\\bmin)\\s*'+NUM,'g'),a=>{min=val(a[1],a[2],a[3],a[4]);});
-  run(new RegExp('(?:\\bkhoang|\\btam|\\bquanh|\\bgan)\\s*'+NUM,'g'),a=>{const v=val(a[1],a[2],a[3],a[4]);min=Math.round(v*.85);max=Math.round(v*1.15);});
+  const run=(re,fn)=>{t=t.replace(re,(...a)=>{const r=fn(a);return r===undefined?' ':r;});};
+  run(new RegExp('\\btu\\s+'+NUM+'\\s*(?:den|toi|-)\\s*'+NUM,'g'),a=>{const x=val(a[1],a[2],a[3],a[4]),y=val(a[5],a[6],a[7],a[8]);if(x==null||y==null)return a[0];min=x;max=y;});
+  run(new RegExp('\\b'+NUM+'\\s*-\\s*'+NUM,'g'),a=>{if(!(a[2]||a[4]||a[6]||a[8]))return a[0];const x=val(a[1],a[2],a[3],a[4]),y=val(a[5],a[6],a[7],a[8]);if(x==null||y==null)return a[0];min=x;max=y;});
+  run(new RegExp('(?:\\bduoi|<=?|\\bnho hon|\\btoi da|\\bkhong qua|\\bre hon|\\bthap hon|\\bmax)\\s*'+NUM,'g'),a=>{const v=val(a[1],a[2],a[3],a[4],/^(duoi|nho|toi da|khong qua|re hon|thap)/.test(a[0]));if(v==null)return a[0];max=v;});
+  run(new RegExp('(?:\\btren|>=?|\\blon hon|\\btoi thieu|\\bcao hon|\\bmin)\\s*'+NUM,'g'),a=>{const v=val(a[1],a[2],a[3],a[4],/^(tren|lon hon|toi thieu|cao hon)/.test(a[0]));if(v==null)return a[0];min=v;});
+  run(new RegExp('(?:\\bkhoang|\\btam|\\bquanh|\\bgan)\\s*'+NUM,'g'),a=>{const v=val(a[1],a[2],a[3],a[4]);if(v==null)return a[0];min=Math.round(v*.85);max=Math.round(v*1.15);});
   if(min==null&&max==null)return {rest:raw,active:false};
   const d=min!=null&&max!=null?`${fm(min)} – ${fm(max)}`:max!=null?`< ${fm(max)}`:`> ${fm(min)}`;
   return {rest:t.replace(/⏎/g,'\n').replace(/[ \t]+/g,' '),active:true,min,max,note:'lọc giá bán '+d};
@@ -828,7 +828,7 @@ const render=()=>{
   S.rows=rows;
 };
 const set=(k,v)=>{S[k]=v;S.limit=200;render();};
-$('q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();$('q').value=t.trim().replace(/\s*\n+\s*/g,' ⏎ ');$('q').dispatchEvent(new Event('input',{bubbles:true}));}});$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
+$('q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();$('q').value=t.trim().replace(/\s*\n+\s*/g,' ⏎ ');$('q').dispatchEvent(new Event('input',{bubbles:true}));}});try{if(matchMedia('(max-width:600px)').matches)$('q').placeholder='Tìm: chuột logitech dưới 1tr';}catch(e){}$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
 const view=v=>{S.view=v;S.st='';S.brand='';S.limit=200;try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);}catch(e){}render();};
 $('t-sku').onclick=()=>view('sku');$('t-ncc').onclick=()=>view('ncc');
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='ck'){S.pg='ck';renderPg();return;}if(h==='sku'||h==='ncc'){S.pg='ton';view(h);}});
