@@ -542,7 +542,29 @@ const renderSrc=()=>{
   if(memChg)try{localStorage.setItem('peri_stk',JSON.stringify(STK_MEM))}catch(e){}
 };
 const fillSel=(id,label,vals,cur)=>{$(id).innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');};
-const qmatch=(q,...f)=>!q||f.some(x=>hnorm(x).includes(q));
+const CHATSTOP=new Set('hn hcm tphcm sg hanoi da a ak ah ma nay co ko khong k lich ve anh chi em ha nha nhe oi cho hoi xin check giup con hang het khi bao ad pls vay the sao duoc chua cap nhat la va hay cua ton kho'.split(' '));
+const LOCRE=/^(?:(?:hn|hcm|tphcm|sg|hanoi|ha noi|sai gon|tp hcm)\b\s*)+/;
+let QNOTE='';
+/* Lọc theo từ khóa: gõ ngắn = mỗi từ tìm riêng (AND); dán đoạn chat = tự bắt tên sản phẩm. hays: mảng chuỗi đã chuẩn hóa của từng dòng. Trả về hàm kiểm tra theo chỉ số dòng. */
+const smartQ=(raw,hays)=>{
+  QNOTE='';const txt=String(raw||'').replace(/⏎/g,'\n');
+  if(!txt.trim())return ()=>true;
+  const all=t=>i=>t.every(x=>hays[i].includes(x));
+  const pasted=/[\n@]/.test(txt)||txt.length>60;
+  if(!pasted){const t=nk(txt).split(' ').filter(Boolean);return all(t);}
+  const clean=txt.replace(/@[^@\n]*/g,' ');
+  const lines=clean.split(/\n+/).map(l=>nk(l).replace(LOCRE,'').trim()).filter(Boolean);
+  const cnt=t=>{if(!t.length)return 0;let n=0;for(let i=0;i<hays.length;i++)if(t.every(x=>hays[i].includes(x)))n++;return n;};
+  for(const l of lines){
+    let t=l.split(' ');if(cnt(t)){QNOTE=t.join(' ');return all(t);}
+    t=t.filter(x=>!CHATSTOP.has(x));if(t.length>=2&&cnt(t)){QNOTE=t.join(' ');return all(t);}
+  }
+  const tk=[...new Set(lines.join(' ').split(' ').filter(x=>x.length>1&&!CHATSTOP.has(x)))];
+  const df=tk.map(x=>hays.reduce((n,h)=>n+(h.includes(x)?1:0),0));
+  let req=-1;df.forEach((d,j)=>{if(d>0&&(req<0||d<df[req]))req=j;});
+  if(req>=0&&tk.filter((x,j)=>df[j]>0).length>=2){const rq=tk[req];QNOTE=tk.join(' ')+' (gần đúng, không thấy đúng mã này)';return i=>hays[i].includes(rq);}
+  QNOTE=tk.join(' ');return ()=>false;
+};
 const rowsSku=()=>{
   const q=hnorm(S.q);let r=[];
   for(const g of gvn){if(!g.inScope)continue;
@@ -554,7 +576,7 @@ const rowsSku=()=>{
   if(S.src)r=r.filter(x=>x.it&&x.it.src.id===S.src);
   const base=r;
   if(S.st)r=r.filter(x=>x.state===S.st);
-  r=r.filter(x=>qmatch(q,x.g.name,x.g.sku,x.g.mancc,x.g.brand,x.ncc,x.it&&x.it.code,x.it&&x.it.name));
+  {const hs=r.map(x=>hnorm([x.g.name,x.g.sku,x.g.mancc,x.g.brand,x.ncc,x.it&&x.it.code,x.it&&x.it.name].filter(Boolean).join(' ')));const P=smartQ(S.q,hs);r=r.filter((x,i)=>P(i));}
   const keep=new Set(r.map(x=>x.g));r=allR.filter(x=>keep.has(x.g));
   return {base,r};
 };
@@ -563,7 +585,7 @@ const rowsNcc=()=>{
   if(S.ncc)r=r.filter(i=>i.src.ncc===S.ncc);if(S.brand)r=r.filter(i=>hnorm(i.src.brand)===hnorm(S.brand));if(S.src)r=r.filter(i=>i.src.id===S.src);
   const base=r;
   if(S.st==='alert')r=r.filter(i=>i.state==='out'&&i.gvn.length);else if(S.st==='nomatch')r=r.filter(i=>!i.gvnAll.length);else if(S.st)r=r.filter(i=>i.state===S.st);
-  r=r.filter(i=>qmatch(q,i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)));
+  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs);r=r.filter((x,i)=>P(i));}
   return {base,r};
 };
 const ORD={out:0,low:1,na:2,in:3,nomatch:4};
@@ -737,7 +759,7 @@ const render=()=>{
   let groups=null;if(isSku){groups=[];const gi=new Map();for(const x of rows){let e=gi.get(x.g);if(!e){e={g:x.g,rs:[]};gi.set(x.g,e);groups.push(e);}e.rs.push(x);}}
   const total=isSku?groups.length:rows.length;
   const srcName=S.src?SOURCES.find(s=>s.id===S.src):null;
-  $('note').innerHTML=`${fmt(total)} ${isSku?'sản phẩm':'dòng'}${srcName?` · nguồn: ${esc(srcName.ncc+' · '+srcName.brand)} <a href="#" id="clrsrc">bỏ lọc</a>`:''}${isSku?' · Sản phẩm “Còn hàng” trong sheet Báo Giá SP Peri, khớp với tồn NCC qua cột “MÃ NCC”.':''}`;
+  $('note').innerHTML=`${fmt(total)} ${isSku?'sản phẩm':'dòng'}${srcName?` · nguồn: ${esc(srcName.ncc+' · '+srcName.brand)} <a href="#" id="clrsrc">bỏ lọc</a>`:''}${QNOTE?` · Đã bắt từ khóa: <b>${esc(QNOTE)}</b>`:''}${isSku?' · Sản phẩm “Còn hàng” trong sheet Báo Giá SP Peri, khớp với tồn NCC qua cột “MÃ NCC”.':''}`;
   const RANK={in:0,low:1,out:2,na:3,nomatch:4};
   const BP={logitech:1,asus:5,razer:6,akko:3,dareu:4,atk:2,rapoo:9,warrior:10,flydigi:7,veekos:8,hyperwork:11};
   const bp=b=>{const k=String(b||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(BP[k])return BP[k];let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))%997;return 0;};
@@ -756,7 +778,7 @@ const render=()=>{
   S.rows=rows;
 };
 const set=(k,v)=>{S[k]=v;S.limit=200;render();};
-$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
+$('q').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(/\n/.test(t)){e.preventDefault();$('q').value=t.trim().replace(/\s*\n+\s*/g,' ⏎ ');$('q').dispatchEvent(new Event('input',{bubbles:true}));}});$('q').oninput=e=>set('q',e.target.value);[['q','qx'],['ckq','ckqx']].forEach(([i,b])=>{const inp=$(i),btn=$(b);btn.onclick=()=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();};});$('fn').onchange=e=>set('ncc',e.target.value);$('fb').onchange=e=>set('brand',e.target.value);$('fs').onchange=e=>set('st',e.target.value);
 const view=v=>{S.view=v;S.st='';S.brand='';S.limit=200;try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);}catch(e){}render();};
 $('t-sku').onclick=()=>view('sku');$('t-ncc').onclick=()=>view('ncc');
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='ck'){S.pg='ck';renderPg();return;}if(h==='sku'||h==='ncc'){S.pg='ton';view(h);}});
