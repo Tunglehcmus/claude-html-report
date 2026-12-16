@@ -549,26 +549,33 @@ const CHATSTOP=new Set('hn hcm tphcm sg hanoi da a ak ah ma nay co ko khong k li
 const LOCRE=/^(?:(?:hn|hcm|tphcm|sg|hanoi|ha noi|sai gon|tp hcm)\b\s*)+/;
 let QNOTE='',QTOK=[],QLOC={};
 /* Lọc theo từ khóa: gõ ngắn = mỗi từ tìm riêng (AND); dán đoạn chat = tự bắt tên sản phẩm. hays: mảng chuỗi đã chuẩn hóa của từng dòng. Trả về hàm kiểm tra theo chỉ số dòng. */
-const smartQ=(raw,hays)=>{
+const smartQ=(raw,hays,names)=>{
   QNOTE='';QTOK=[];QLOC={};const txt=String(raw||'').replace(/⏎/g,'\n');
   if(!txt.trim())return ()=>true;
-  const all=t=>{QTOK=t;return i=>t.every(x=>hays[i].includes(x));};
-  const pasted=/[\n@]/.test(txt)||txt.length>60;
+  const sub=t=>{QTOK=t;return i=>t.every(x=>hays[i].includes(x));};
   const clean=txt.replace(/@[^@\n]*/g,' ');const nt=' '+nk(clean)+' ';
   if(/ (hn|hanoi|ha noi) /.test(nt))QLOC.hn=true;if(/ (hcm|tphcm|sg|sai gon|tp hcm) /.test(nt))QLOC.hcm=true;
-  const cnt=t=>{if(!t.length)return 0;let n=0;for(let i=0;i<hays.length;i++)if(t.every(x=>hays[i].includes(x)))n++;return n;};
-  if(!pasted){const t=nk(txt).split(' ').filter(x=>x&&!((QLOC.hn||QLOC.hcm)&&['hn','hcm','tphcm','sg'].includes(x)));if(cnt(t)||t.length<2)return all(t);}
+  const LOCW=['hn','hcm','tphcm','sg'];
+  const pasted=/[\n@]/.test(txt)||txt.length>60;
+  if(!pasted){const t=nk(txt).split(' ').filter(x=>x&&!((QLOC.hn||QLOC.hcm)&&LOCW.includes(x)));
+    if(t.length<2||hays.some((h,i)=>t.every(x=>h.includes(x))))return sub(t);}
+  /* đoạn chat: tìm đúng nguyên từ của tên sản phẩm, rồi chỉ giữ các dòng sát nhất */
+  const HW=hays.map(h=>new Set(nk(h).split(' ')));
+  const NW=(names||hays).map(h=>nk(h).split(' ').filter(Boolean));
+  const ok=(t,i)=>t.every(x=>HW[i].has(x));
+  const cnt=t=>{if(!t.length)return 0;let n=0;for(let i=0;i<hays.length;i++)if(ok(t,i))n++;return n;};
+  const pick=t=>{QTOK=t;QNOTE=t.join(' ');
+    const ex=[];let min=1e9;for(let i=0;i<hays.length;i++)if(ok(t,i)){const e=Math.max(0,NW[i].filter(w=>!t.includes(w)).length);ex[i]=e;if(e<min)min=e;}
+    return i=>ex[i]!=null&&ex[i]<=min+2;};
   const lines=clean.split(/\n+/).map(l=>nk(l).replace(LOCRE,'').trim()).filter(Boolean);
   for(const l of lines){
-    let t=l.split(' ');if(cnt(t)){QNOTE=t.join(' ');return all(t);}
-    t=t.filter(x=>!CHATSTOP.has(x));if(t.length>=2&&cnt(t)){QNOTE=t.join(' ');return all(t);}
+    let t=l.split(' ');if(cnt(t))return pick(t);
+    t=t.filter(x=>!CHATSTOP.has(x));if(t.length>=2&&cnt(t))return pick(t);
   }
   const tk=[...new Set(lines.join(' ').split(' ').filter(x=>x.length>1&&!CHATSTOP.has(x)))];
-  const df=tk.map(x=>hays.reduce((n,h)=>n+(h.includes(x)?1:0),0));
-  let req=-1;df.forEach((d,j)=>{if(d>0&&(req<0||d<df[req]))req=j;});
-  if(req>=0&&tk.filter((x,j)=>df[j]>0).length>=2){const rq=tk[req];QTOK=tk;QNOTE=tk.join(' ')+' (gần đúng, không thấy đúng mã này)';return i=>hays[i].includes(rq);}
-  QTOK=tk;QNOTE=tk.join(' ');return ()=>false;
+  QTOK=tk;QNOTE=tk.join(' ')+' · không thấy đúng sản phẩm này (có thể đã EOL / ngừng nhập)';return ()=>false;
 };
+
 /* Bôi vàng từ khóa đang tìm trong chữ hiển thị (khớp không phân biệt dấu/hoa thường) */
 const hl=text=>{const t=String(text??'');if(!QTOK.length||!t)return esc(t);
   let n='';const pos=[];
@@ -590,7 +597,7 @@ const rowsSku=()=>{
   if(S.src)r=r.filter(x=>x.it&&x.it.src.id===S.src);
   const base=r;
   if(S.st)r=r.filter(x=>x.state===S.st);
-  {const hs=r.map(x=>hnorm([x.g.name,x.g.sku,x.g.mancc,x.g.brand,x.ncc,x.it&&x.it.code,x.it&&x.it.name].filter(Boolean).join(' ')));const P=smartQ(S.q,hs);r=r.filter((x,i)=>P(i));}
+  {const hs=r.map(x=>hnorm([x.g.name,x.g.sku,x.g.mancc,x.g.brand,x.ncc,x.it&&x.it.code,x.it&&x.it.name].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(x=>x.g.name));r=r.filter((x,i)=>P(i));}
   const keep=new Set(r.map(x=>x.g));r=allR.filter(x=>keep.has(x.g));
   return {base,r};
 };
@@ -599,7 +606,7 @@ const rowsNcc=()=>{
   if(S.ncc)r=r.filter(i=>i.src.ncc===S.ncc);if(S.brand)r=r.filter(i=>hnorm(i.src.brand)===hnorm(S.brand));if(S.src)r=r.filter(i=>i.src.id===S.src);
   const base=r;
   if(S.st==='alert')r=r.filter(i=>i.state==='out'&&i.gvn.length);else if(S.st==='nomatch')r=r.filter(i=>!i.gvnAll.length);else if(S.st)r=r.filter(i=>i.state===S.st);
-  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs);r=r.filter((x,i)=>P(i));}
+  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(i=>i.name));r=r.filter((x,i)=>P(i));}
   return {base,r};
 };
 const ORD={out:0,low:1,na:2,in:3,nomatch:4};
