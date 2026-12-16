@@ -596,11 +596,11 @@ const parsePrice=raw=>{
   const d=min!=null&&max!=null?`${fm(min)} – ${fm(max)}`:max!=null?`< ${fm(max)}`:`> ${fm(min)}`;
   return {rest:t.replace(/⏎/g,'\n').replace(/[ \t]+/g,' '),active:true,min,max,note:'lọc giá bán '+d};
 };
-const smartQ=(raw,hays,names,prices)=>{
+const smartQ=(raw,hays,names,prices,label)=>{
   const pr=parsePrice(raw);
   const f=smartQ0(pr.active?pr.rest:raw,hays,names);
   if(!pr.active)return f;
-  QNOTE=(QNOTE?QNOTE+' · ':'')+pr.note;
+  QNOTE=(QNOTE?QNOTE+' · ':'')+pr.note.replace('giá bán',label||'giá bán');
   return i=>{const v=prices&&prices[i];return f(i)&&v!=null&&(pr.min==null||v>=pr.min)&&(pr.max==null||v<=pr.max);};
 };
 
@@ -635,7 +635,7 @@ const rowsNcc=()=>{
   if(S.ncc)r=r.filter(i=>i.src.ncc===S.ncc);if(S.brand)r=r.filter(i=>hnorm(i.src.brand)===hnorm(S.brand));if(S.src)r=r.filter(i=>i.src.id===S.src);
   const base=r;
   if(S.st==='alert')r=r.filter(i=>i.state==='out'&&i.gvn.length);else if(S.st==='nomatch')r=r.filter(i=>!i.gvnAll.length);else if(S.st)r=r.filter(i=>i.state===S.st);
-  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(i=>i.name),r.map(i=>{const v=i.gvnAll.map(g=>g.promo??g.retail).filter(x=>x!=null);return v.length?Math.min(...v):null;}));r=r.filter((x,i)=>P(i));}
+  {const hs=r.map(i=>hnorm([i.name,i.code,i.mvt,i.group,...i.gvnAll.map(g=>g.name),...i.gvnAll.map(g=>g.sku)].filter(Boolean).join(' ')));const P=smartQ(S.q,hs,r.map(i=>i.name),r.map(i=>{if(i.price!=null)return i.price;const v=i.gvnAll.map(g=>g.cost).filter(x=>x!=null);return v.length?Math.min(...v):null;}),'giá nhập');r=r.filter((x,i)=>P(i));}
   return {base,r};
 };
 const ORD={out:0,low:1,na:2,in:3,nomatch:4};
