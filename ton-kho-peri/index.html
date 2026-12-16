@@ -556,9 +556,9 @@ const smartQ=(raw,hays)=>{
   const pasted=/[\n@]/.test(txt)||txt.length>60;
   const clean=txt.replace(/@[^@\n]*/g,' ');const nt=' '+nk(clean)+' ';
   if(/ (hn|hanoi|ha noi) /.test(nt))QLOC.hn=true;if(/ (hcm|tphcm|sg|sai gon|tp hcm) /.test(nt))QLOC.hcm=true;
-  if(!pasted){const t=nk(txt).split(' ').filter(x=>x&&!((QLOC.hn||QLOC.hcm)&&['hn','hcm','tphcm','sg'].includes(x)));return all(t);}
-  const lines=clean.split(/\n+/).map(l=>nk(l).replace(LOCRE,'').trim()).filter(Boolean);
   const cnt=t=>{if(!t.length)return 0;let n=0;for(let i=0;i<hays.length;i++)if(t.every(x=>hays[i].includes(x)))n++;return n;};
+  if(!pasted){const t=nk(txt).split(' ').filter(x=>x&&!((QLOC.hn||QLOC.hcm)&&['hn','hcm','tphcm','sg'].includes(x)));if(cnt(t)||t.length<2)return all(t);}
+  const lines=clean.split(/\n+/).map(l=>nk(l).replace(LOCRE,'').trim()).filter(Boolean);
   for(const l of lines){
     let t=l.split(' ');if(cnt(t)){QNOTE=t.join(' ');return all(t);}
     t=t.filter(x=>!CHATSTOP.has(x));if(t.length>=2&&cnt(t)){QNOTE=t.join(' ');return all(t);}
